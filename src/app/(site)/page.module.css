@@ -102,6 +102,25 @@
   margin-top: 32px;
 }
 
+.donate {
+  padding-block: clamp(44px, 6vw, 80px);
+  background: #1f3a5f;
+  color: #fff;
+}
+
+.donate > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 56px;
+}
+
+.donate p {
+  max-width: 52ch;
+  margin-top: 14px;
+}
+
 @media (max-width: 760px) {
   .hero {
     min-height: 0;

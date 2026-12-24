@@ -11,7 +11,7 @@ const TRIES = [
  * Draws a picture again as a small JPEG, in the browser. The new file holds only what can be seen:
  * hidden data, such as where a photo was taken, is left behind. Null if the browser cannot open it.
  */
-export async function shrinkPicture(file: Blob): Promise<Blob | null> {
+export async function shrinkPicture(file: Blob, maxBytes = MAX_SCREENSHOT_BYTES): Promise<Blob | null> {
   let picture: ImageBitmap;
   try {
     picture = await createImageBitmap(file);
@@ -31,7 +31,7 @@ export async function shrinkPicture(file: Blob): Promise<Blob | null> {
       pen.fillRect(0, 0, canvas.width, canvas.height);
       pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
       const small = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
-      if (small && small.size <= MAX_SCREENSHOT_BYTES) return small;
+      if (small && small.size <= maxBytes) return small;
     }
     return null;
   } finally {

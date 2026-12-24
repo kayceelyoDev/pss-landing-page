@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
+import { openDonations } from "@/lib/site-settings";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: siteUrl }, { url: `${siteUrl}/versions` }, { url: `${siteUrl}/report` }];
+/** In seconds */
+export const revalidate = 300;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages = ["", "/download", "/versions", "/report"];
+  if (await openDonations()) pages.push("/donate");
+  return pages.map((page) => ({ url: siteUrl + page }));
 }

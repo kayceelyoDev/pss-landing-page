@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MIN_PASSWORD } from "@/lib/admin";
+import { readDonations } from "@/lib/donations";
 import { countsVisits } from "@/lib/numbers";
 import { SESSION_SECONDS } from "@/lib/session-token";
 import { readSettings } from "@/lib/settings";
@@ -8,6 +9,7 @@ import styles from "../admin.module.css";
 import { openAdmin } from "../open-admin";
 import { Panel } from "../panels";
 import { Shell } from "../shell";
+import { DonationsForm } from "./donations-form";
 import { OtherDevices } from "./other-devices";
 import { SettingsForm } from "./settings-form";
 
@@ -15,12 +17,13 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const badges = await openAdmin();
-  const [settings, system] = await Promise.all([readSettings(), checkSystem()]);
+  const [settings, donations, system] = await Promise.all([readSettings(), readDonations(), checkSystem()]);
 
   return (
     <Shell title="Settings" badges={badges}>
       <div className={styles.settings}>
         <SettingsForm settings={settings} visitsLocked={!countsVisits()} />
+        <DonationsForm donations={donations} />
 
         <Panel title="Login and password">
           <p>

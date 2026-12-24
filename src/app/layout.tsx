@@ -26,7 +26,8 @@ export const viewport: Viewport = { themeColor: "#14233a" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={hanken.variable} data-scroll-behavior="smooth">
+    // Scripts add data-device and data-motion to this element before React starts.
+    <html lang="en" className={hanken.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

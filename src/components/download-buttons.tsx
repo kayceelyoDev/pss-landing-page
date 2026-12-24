@@ -1,53 +1,84 @@
-import type { GameFile, Release } from "@/lib/parse-release";
+import Link from "next/link";
+import type { Release } from "@/lib/parse-release";
 import { formatBytes } from "@/lib/parse-release";
-import { PhoneIcon, WindowsIcon } from "./icons";
+import { platforms, type Platform } from "@/lib/parse-report";
+import { DownloadIcon, PhoneIcon, WindowsIcon } from "./icons";
 import styles from "./download-buttons.module.css";
 
-type Props = {
-  release: Release;
-  /** "glass" sits on a picture, "solid" on a light page */
-  look: "glass" | "solid";
-  /** The short form says only the platform; use it where the page already says "download". */
-  short?: boolean;
-};
+const order: Platform[] = ["windows", "android"];
 
-export function DownloadButtons({ release, look, short = false }: Props) {
+/** The two files of the newest version. Pressing one also opens the download window, see download-window.tsx. */
+export function DownloadButtons({ release }: { release: Release }) {
   return (
-    <div className={`${styles.group} ${look === "glass" ? `glass ${styles.onGlass}` : ""}`}>
-      <DownloadButton platform="Windows" file={release.windows} version={release.version} short={short} />
-      <DownloadButton platform="Android" file={release.android} version={release.version} short={short} />
+    <div className={`glass ${styles.group} ${styles.onGlass}`}>
+      {order.map((platform) => (
+        <DownloadButton key={platform} platform={platform} release={release} />
+      ))}
     </div>
   );
 }
 
-function DownloadButton(props: { platform: "Windows" | "Android"; file: GameFile | null; version: string; short: boolean }) {
-  const { platform, file, version, short } = props;
-  const icon = platform === "Windows" ? <WindowsIcon /> : <PhoneIcon />;
+/** The files of an older version. A file it never had is left out. */
+export function OlderDownloads({ release }: { release: Release }) {
+  const there = order.filter((platform) => release[platform]);
+  if (there.length === 0) return null;
+  return (
+    <div className={styles.group}>
+      {there.map((platform) => (
+        <DownloadButton key={platform} platform={platform} release={release} />
+      ))}
+    </div>
+  );
+}
+
+function DownloadButton({ platform, release }: { platform: Platform; release: Release }) {
+  const { version } = release;
+  const file = release[platform];
+  const words = (
+    <>
+      {platform === "windows" ? <WindowsIcon /> : <PhoneIcon />}
+      <span className={styles.words}>
+        <strong>{file ? `Download for ${platforms[platform]}` : platforms[platform]}</strong>
+        <span>{file ? formatBytes(file.bytes) : `Version ${version}, coming soon`}</span>
+      </span>
+    </>
+  );
+  const shared = { className: styles.button, "data-platform": platform, "data-download": `${platform} ${version}` };
 
   if (!file) {
     return (
-      <p className={`${styles.button} ${styles.missing}`}>
-        {icon}
-        <span className={styles.words}>
-          <strong>{platform}</strong>
-          <span>Version {version}, coming soon</span>
-        </span>
-      </p>
+      <button type="button" {...shared}>
+        {words}
+      </button>
     );
   }
-
   return (
     <a
-      className={styles.button}
+      {...shared}
       href={file.url}
-      data-download={`${platform.toLowerCase()} ${version}`}
-      aria-label={`Download version ${version} for ${platform}, ${formatBytes(file.bytes)}`}
+      data-size={formatBytes(file.bytes)}
+      aria-label={`Download version ${version} for ${platforms[platform]}, ${formatBytes(file.bytes)}`}
     >
-      {icon}
-      <span className={styles.words}>
-        <strong>{short ? platform : `Download for ${platform}`}</strong>
-        <span>{short ? `Version ${version}, ${formatBytes(file.bytes)}` : formatBytes(file.bytes)}</span>
-      </span>
+      {words}
     </a>
+  );
+}
+
+/** Goes to the download page. "glass" sits on a picture, "solid" on a light page. */
+export function DownloadLink({ release, look }: { release: Release; look: "glass" | "solid" }) {
+  const ready = [release.windows && "Windows", release.android && "Android"].filter(Boolean).join(" and ");
+  return (
+    <div className={`${styles.group} ${look === "glass" ? `glass ${styles.onGlass}` : ""}`}>
+      <Link href="/download" className={styles.button}>
+        <DownloadIcon />
+        <span className={styles.words}>
+          <strong>Download the game</strong>
+          <span>
+            Version {release.version}
+            {ready ? ` for ${ready}` : ", coming soon"}
+          </span>
+        </span>
+      </Link>
+    </div>
   );
 }

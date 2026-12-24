@@ -22,12 +22,13 @@ export function parseSettings(values: Record<string, unknown>): Settings {
   return { ...settings, notice: cleanText(settings.notice).replace(/\s+/g, " ").slice(0, LIMITS.notice) };
 }
 
-async function readAll(): Promise<Record<string, unknown>> {
+/** Every stored value by its name, not checked yet. */
+export async function readStored(): Promise<Record<string, unknown>> {
   const rows = await query<{ name: string; value: string }>("select name, value from settings");
   return Object.fromEntries(rows.map(({ name, value }) => [name, JSON.parse(value) as unknown]));
 }
 
-async function write(values: Record<string, unknown>): Promise<void> {
+export async function writeStored(values: Record<string, unknown>): Promise<void> {
   await query(
     `insert into settings (name, value) select * from unnest($1::text[], $2::text[])
     on conflict (name) do update set value = excluded.value`,
@@ -36,19 +37,19 @@ async function write(values: Record<string, unknown>): Promise<void> {
 }
 
 export async function readSettings(): Promise<Settings> {
-  return parseSettings(await readAll());
+  return parseSettings(await readStored());
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
-  await write(settings);
+  await writeStored(settings);
 }
 
 /** Logins from before this moment (in milliseconds) no longer count. */
 export async function loginsCountFrom(): Promise<number> {
-  const { loginsFrom } = await readAll();
+  const { loginsFrom } = await readStored();
   return typeof loginsFrom === "number" ? loginsFrom : 0;
 }
 
 export async function endLoginsBefore(moment: number): Promise<void> {
-  await write({ loginsFrom: moment });
+  await writeStored({ loginsFrom: moment });
 }

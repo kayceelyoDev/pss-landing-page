@@ -61,6 +61,13 @@ const TABLES = [
     once text unique,
     read_at timestamptz
   )`,
+  // The QR codes on the donation page, one for each way to give.
+  `create table if not exists donation_codes (
+    way text primary key,
+    holder text not null,
+    mark text not null,
+    jpeg bytea not null
+  )`,
 ];
 
 /** All in one trip to the database, because every new server starts with it. */

@@ -22,3 +22,11 @@ export function PlayIcon() {
     </svg>
   );
 }
+
+export function DownloadIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 2.5v10M5.8 8.6 10 12.8l4.2-4.2M3 17h14" />
+    </svg>
+  );
+}

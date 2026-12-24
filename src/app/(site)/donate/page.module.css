@@ -1,0 +1,156 @@
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(440px, 36vw, 560px);
+  overflow: hidden;
+  background: #14202c;
+  color: #fff;
+}
+
+.picture {
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(10 20 32 / 0.9), rgb(10 20 32 / 0.55) 45%, transparent 80%);
+}
+
+.topWords {
+  position: relative;
+  z-index: 1;
+  padding-block: 110px clamp(28px, 3.6vw, 48px);
+}
+
+.topWords h1 {
+  font-size: clamp(42px, 5.6vw, 80px);
+}
+
+.topWords p {
+  margin-top: 14px;
+  font-size: 20px;
+}
+
+.main {
+  padding-block: clamp(40px, 6vw, 88px) var(--section);
+}
+
+.closed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.closed p {
+  max-width: 44ch;
+  font-size: 22px;
+}
+
+.giving {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 48px clamp(40px, 7vw, 112px);
+}
+
+.words {
+  max-width: 58ch;
+  overflow-wrap: anywhere;
+}
+
+.words > p + p {
+  margin-top: 16px;
+}
+
+.words h2 {
+  margin-top: 48px;
+  font-size: clamp(28px, 3vw, 40px);
+}
+
+.words h3 {
+  margin-top: 22px;
+  font-size: 20px;
+}
+
+.words h3 + p {
+  margin-top: 6px;
+}
+
+.words ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-left: 22px;
+}
+
+.words p.check {
+  margin-top: 28px;
+  font-weight: 650;
+}
+
+.codes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.codes li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 320px;
+  max-width: 100%;
+  padding: 24px;
+  border-radius: var(--round-large);
+  background: #fff;
+}
+
+.codes h2 {
+  font-size: 28px;
+}
+
+.codes img {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+.codes p {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1280px) {
+  .codes {
+    flex-direction: column;
+    width: 320px;
+  }
+}
+
+@media (max-width: 860px) {
+  .giving {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .codes {
+    flex-direction: row;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .codes li {
+    width: 100%;
+  }
+}

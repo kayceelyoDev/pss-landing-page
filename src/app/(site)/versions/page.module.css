@@ -51,30 +51,11 @@
   padding-block: var(--section);
 }
 
-.install {
-  padding: clamp(24px, 4vw, 56px);
-  border-radius: var(--round-large);
-  background: #fff;
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 36px 72px;
-  margin-top: 32px;
-}
-
-.columns ol {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 52ch;
-  margin-top: 14px;
-  padding-left: 22px;
-}
-
 .problem {
-  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 36px;
 }
 
 .problem a {

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { openDonations } from "@/lib/site-settings";
 import { MotionSwitch } from "./motion-switch";
 import styles from "./site-footer.module.css";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const donate = (await openDonations()) !== null;
   return (
     <footer className={styles.footer}>
       <div className={`wrap ${styles.row}`}>
@@ -13,6 +15,12 @@ export function SiteFooter() {
           Windows or Android. You can turn that off in the game&apos;s settings.
           <br />
           <Link href="/report">Report a bug</Link>
+          {donate && (
+            <>
+              {" or "}
+              <Link href="/donate">donate</Link>
+            </>
+          )}
         </p>
         <MotionSwitch />
         <p>

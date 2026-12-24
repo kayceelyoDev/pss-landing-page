@@ -15,36 +15,36 @@
   gap: 14px;
   min-height: 60px;
   padding: 10px 24px 10px 20px;
+  border: 0;
   border-radius: var(--round);
   background: var(--ink);
   color: #fff;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 0.15s;
 }
 
-a.button:hover {
+.button:hover {
   background: #24406a;
 }
 
-.onGlass a.button {
+.onGlass .button {
   background: #fff;
   color: var(--ink);
 }
 
-.onGlass a.button:hover {
+.onGlass .button:hover {
   background: #d5e2ef;
 }
 
-.missing {
-  background: transparent;
-  border: 2px solid #5d6f86;
-  color: var(--ink);
+/* The visitor's own device comes first. The script in the site layout sets data-device. */
+:global(html[data-device="android"]) .group {
+  reading-flow: flex-visual;
 }
 
-.onGlass .missing {
-  border-color: transparent;
-  background: rgb(255 255 255 / 0.14);
-  color: #fff;
+:global(html[data-device="android"]) .button[data-platform="android"] {
+  order: -1;
 }
 
 .words {

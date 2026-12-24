@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { DownloadButtons } from "@/components/download-buttons";
+import { DownloadLink, OlderDownloads } from "@/components/download-buttons";
 import { ReleaseNotes } from "@/components/release-notes";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
@@ -12,7 +12,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Versions",
-  description: "Every version of Philippines Ship Simulator, what changed, and how to install it on Windows and Android.",
+  description: "Every version of Philippines Ship Simulator, and what changed.",
 };
 
 export default async function VersionsPage() {
@@ -29,7 +29,7 @@ export default async function VersionsPage() {
             <h1>Version {latest.version}</h1>
             <p>Newest version, {released(latest)}</p>
           </div>
-          <DownloadButtons release={latest} look="glass" />
+          <DownloadLink release={latest} look="glass" />
         </div>
       </div>
 
@@ -37,30 +37,9 @@ export default async function VersionsPage() {
         <section aria-label={`What changed in version ${latest.version}`}>
           <ReleaseNotes release={latest} />
           <Checksums release={latest} />
-        </section>
-
-        <section id="install" className={styles.install}>
-          <h2>How to install</h2>
-          <div className={styles.columns}>
-            <div>
-              <h3>Windows</h3>
-              <ol>
-                <li>Unzip the file into any folder.</li>
-                <li>Open PSS.exe.</li>
-                <li>If Windows warns about an unknown app, choose More info, then Run anyway.</li>
-              </ol>
-            </div>
-            <div>
-              <h3>Android</h3>
-              <ol>
-                <li>Open the downloaded APK file on your phone.</li>
-                <li>Allow your browser to install apps when Android asks.</li>
-                <li>To update later, install the new APK over the old one.</li>
-              </ol>
-            </div>
-          </div>
           <p className={styles.problem}>
-            Something not working? <Link href="/report">Report a bug</Link>
+            <Link href="/download#install">How to install</Link>
+            <Link href="/report">Report a bug</Link>
           </p>
         </section>
 
@@ -76,7 +55,7 @@ export default async function VersionsPage() {
                   </div>
                   <div className={styles.olderNotes}>
                     <ReleaseNotes release={release} />
-                    {(release.windows || release.android) && <DownloadButtons release={release} look="solid" short />}
+                    <OlderDownloads release={release} />
                   </div>
                 </li>
               ))}

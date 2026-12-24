@@ -1,7 +1,7 @@
 # PSS website
 
-The website for Philippines Ship Simulator: a home page, a Versions page with the Windows and Android
-downloads, a Report a bug page for players, and a private admin with the reports, the numbers and the settings.
+The website for Philippines Ship Simulator: a home page, a Download page for Windows and Android, a Versions page,
+a Report a bug page, a Donate page, and a private admin with the reports, the numbers and the settings.
 Next.js and TypeScript. It is separate from the game project, so Godot never imports these files.
 
 ## Run it on your PC
@@ -17,7 +17,7 @@ Then open http://localhost:3000.
 |---|---|
 | `npm run dev` | Runs the site while you change it |
 | `npm run build` | Builds the finished site and checks the types |
-| `npm test` | Tests the releases, bug reports, numbers, notifications, settings and login |
+| `npm test` | Tests the releases, bug reports, numbers, notifications, donations, settings and login |
 
 ## Put out a new version of the game
 
@@ -58,9 +58,24 @@ Open `/admin` on a computer or a phone. It has six pages:
 | Numbers | How many people download and play |
 | Versions | Every version with its files, downloads, players and open bugs |
 | Notifications | New bug reports, new versions, round numbers of players, and logins |
-| Settings | A notice on the website, bug reports on or off, counting visits on or off, which notifications you want, and a check of the system |
+| Settings | A notice on the website, bug reports on or off, counting visits on or off, your donation page, which notifications you want, and a check of the system |
 
 Notifications are only in the admin. Nothing is sent to your phone or email.
+
+## Take donations
+
+Open **Settings** on the admin page and go to **Donations**.
+
+1. In GCash or Maya, open your QR code and save it as a picture. Cut off what is around it, so the code is large.
+2. Choose the picture, write the name as the app shows it, and press **Save donations**. Everyone can see both.
+3. Scan the code on `/donate` with another phone, to be sure that it is yours and that it works.
+
+The Donate page and its links in the menu, on the home page, on the Download page and in the download window appear
+with the first QR code. They go away when you turn off **Accept donations**. The website never handles money: players
+pay in their own app, so you see donations only in GCash or Maya, not in the admin.
+
+**Check the sounds first.** The ship sounds and voices were made on the free ElevenLabs plan, which does not allow
+commercial use. It is not clear if donations count as that. Ask ElevenLabs, or make the sounds again on a paid plan.
 
 ## Read the bug reports
 
@@ -137,13 +152,15 @@ Everyone can also stop the movement with the button at the bottom of the page.
 |---|---|
 | `src/content/scenes.ts` | The words and readings of the four night scenes |
 | `src/content/ships.ts` | The seven ships |
+| `src/content/install.ts` | What the game needs and how to install it |
 | `src/content/releases.ts` | Versions shown before GitHub is connected |
 | `src/images/` | Pictures from the game |
 | `src/fonts/` | Hanken Grotesk, the same font as the game (SIL Open Font License) |
 | `public/episode-1.mp4` | The film |
 | `public/scenes/` | The silent moving pictures behind the scenes, one size for computers and one for phones |
 | `scripts/make-loops.py` | Makes those moving pictures again from the film clips in the game project |
-| `src/lib/` | Reading GitHub Releases, saving bug reports, notifications, settings, the admin login |
+| `src/lib/` | Reading GitHub Releases, saving bug reports, notifications, donations, settings, the admin login |
 | `src/app/admin/` | The private admin, one folder for each page |
 | `src/app/api/game/` | Where the game tells that it was opened |
+| `src/components/download-window.tsx` | The window that opens when somebody presses a download button |
 | `src/components/`, `src/app/` | The parts and the pages |

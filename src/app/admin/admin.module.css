@@ -312,6 +312,7 @@
 .filters select,
 .bulk select,
 .notice textarea,
+.code input[type="text"],
 .editor select,
 .editor textarea {
   width: 100%;
@@ -744,6 +745,60 @@
   display: block;
   margin-top: 4px;
   resize: vertical;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 20px 20px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.code legend {
+  padding: 0 6px;
+  margin-left: -6px;
+  font-weight: 650;
+}
+
+.code img {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 8px;
+}
+
+.code label {
+  font-weight: 650;
+}
+
+.code input[type="file"] {
+  max-width: 100%;
+  font-size: 16px;
+}
+
+.code .remove {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.code .remove input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
 }
 
 .save {

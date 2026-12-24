@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DownloadButtons } from "@/components/download-buttons";
+import { DownloadLink } from "@/components/download-buttons";
 import { FilmPlayer } from "@/components/film-player";
 import { NoteList } from "@/components/release-notes";
 import { Passage } from "@/components/passage";
@@ -13,10 +13,11 @@ import { departure, scenes } from "@/content/scenes";
 import sunset from "@/images/sunset.jpg";
 import { formatDate, type Release } from "@/lib/parse-release";
 import { getReleases } from "@/lib/releases";
+import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
 export default async function HomePage() {
-  const [latest, previous] = await getReleases();
+  const [[latest, previous], donations] = await Promise.all([getReleases(), openDonations()]);
   const ready = Boolean(latest.windows || latest.android);
 
   return (
@@ -44,7 +45,7 @@ export default async function HomePage() {
               and Android.
             </p>
           </div>
-          <DownloadButtons release={latest} look="glass" short />
+          <DownloadLink release={latest} look="glass" />
         </div>
       </div>
 
@@ -70,8 +71,8 @@ export default async function HomePage() {
               {formatDate(latest.date)}.{latest.testBuild && " Test build."} Android needs a 64-bit phone and is tested
               with 6&nbsp;GB of memory. The PC version is made on an RTX&nbsp;3050 laptop with 8&nbsp;GB.
             </p>
-            <DownloadButtons release={latest} look="solid" />
-            <Link href="/versions#install" className="text-link">
+            <DownloadLink release={latest} look="solid" />
+            <Link href="/download#install" className="text-link">
               How to install
             </Link>
           </div>
@@ -83,6 +84,20 @@ export default async function HomePage() {
             </Link>
           </div>
         </section>
+
+        {donations && (
+          <section className={styles.donate}>
+            <div className="wrap">
+              <div>
+                <h2>Help build the next port</h2>
+                <p>The game is free. If you like it, a donation of any size is much appreciated.</p>
+              </div>
+              <Link href="/donate" className="button-link on-picture">
+                Donate
+              </Link>
+            </div>
+          </section>
+        )}
       </main>
     </>
   );

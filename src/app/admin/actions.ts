@@ -4,9 +4,11 @@ import { refresh, revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { endOtherSessions, endSession, isAdmin, startSession } from "@/lib/admin";
+import { removeCode, renameCode, saveCode, saveDonationPage } from "@/lib/donations";
 import { forgetLogins, mayLogIn, visitorId, WRONG_PASSWORDS_PER_HOUR } from "@/lib/limits";
 import { forgetReports, notify, readAboutReports, readAll, setRead } from "@/lib/notifications";
-import { cleanText, isPriority, isStatus, LIMITS } from "@/lib/parse-report";
+import { MAX_CODE_BYTES, parseDonations, ways } from "@/lib/parse-donations";
+import { cleanText, isJpeg, isPriority, isStatus, LIMITS } from "@/lib/parse-report";
 import { countryName, countryOf, deviceOf } from "@/lib/parse-visit";
 import { changeReports, deleteReports, PAGE_SIZE, updateReport } from "@/lib/reports";
 import { parseSettings, saveSettings } from "@/lib/settings";
@@ -129,7 +131,36 @@ export async function changeSettings(values: Record<string, unknown>): Promise<R
   const settings = parseSettings(values);
   if (settings.noticeOn && !settings.notice) return { done: false, message: "Write the notice first, or turn it off." };
   await saveSettings(settings);
+  showOnWebsite();
+  return { done: true, message: "Saved. The website uses it now." };
+}
+
+export async function changeDonations(form: FormData): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!(form instanceof FormData)) return IMPOSSIBLE;
+  const { on, words, codes } = parseDonations(form);
+
+  // Every picture is looked at before anything is saved.
+  const pictures = new Map<string, Uint8Array>();
+  for (const { way, picture } of codes) {
+    if (!picture) continue;
+    const jpeg = picture.size <= MAX_CODE_BYTES ? new Uint8Array(await picture.arrayBuffer()) : null;
+    if (!jpeg || !isJpeg(jpeg)) return { done: false, message: `The ${ways[way]} picture cannot be used. Choose another one.` };
+    pictures.set(way, jpeg);
+  }
+
+  for (const { way, holder, remove } of codes) {
+    const jpeg = pictures.get(way);
+    if (jpeg) await saveCode(way, holder, jpeg);
+    else if (remove) await removeCode(way);
+    else await renameCode(way, holder);
+  }
+  await saveDonationPage(on, words);
+  showOnWebsite();
+  return { done: true, message: "Saved. The website uses it now." };
+}
+
+function showOnWebsite(): void {
   updateTag(SETTINGS_TAG);
   revalidatePath("/", "layout");
-  return { done: true, message: "Saved. The website uses it now." };
 }
