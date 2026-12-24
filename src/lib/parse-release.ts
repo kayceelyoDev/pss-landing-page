@@ -105,6 +105,12 @@ export function toRelease(gh: GitHubRelease): Release {
   };
 }
 
+/** "owner/name", also from a pasted GitHub link. Empty when nothing is set. */
+export function repoName(setting: string | undefined): string {
+  const name = (setting ?? "").trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "");
+  return /^([\w.-]+\/[\w.-]+?)(\.git)?(\/releases)?\/*$/.exec(name)?.[1] ?? name;
+}
+
 /** Published releases, newest first. */
 export function toReleases(list: GitHubRelease[]): Release[] {
   return list

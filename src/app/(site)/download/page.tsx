@@ -8,17 +8,18 @@ import { install } from "@/content/install";
 import bridge from "@/images/bridge.jpg";
 import { formatDate } from "@/lib/parse-release";
 import { platforms, type Platform } from "@/lib/parse-report";
-import { getReleases } from "@/lib/releases";
+import { getReleases, releasesPage } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Download",
-  description: "Download Philippines Ship Simulator for Windows or Android, free. What it needs, and how to install it.",
+  description: "Download Philippines Ship Simulator for Windows, free. Android comes later. What it needs, and how to install it.",
 };
 
 export default async function DownloadPage() {
   const [[latest], donations] = await Promise.all([getReleases(), openDonations()]);
+  const github = releasesPage();
 
   return (
     <>
@@ -42,18 +43,24 @@ export default async function DownloadPage() {
           {(Object.keys(platforms) as Platform[]).map((platform) => (
             <section key={platform} data-platform={platform}>
               <h2>{platforms[platform]}</h2>
-              <h3>What you need</h3>
-              <ul>
-                {install[platform].needs.map((need) => (
-                  <li key={need}>{need}</li>
-                ))}
-              </ul>
-              <h3>How to install</h3>
-              <ol>
-                {install[platform].steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
+              {platform === "android" && !latest.android ? (
+                <p>The PC version comes first. The Android version will be here when it is ready.</p>
+              ) : (
+                <>
+                  <h3>What you need</h3>
+                  <ul>
+                    {install[platform].needs.map((need) => (
+                      <li key={need}>{need}</li>
+                    ))}
+                  </ul>
+                  <h3>How to install</h3>
+                  <ol>
+                    {install[platform].steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </>
+              )}
             </section>
           ))}
         </div>
@@ -63,6 +70,11 @@ export default async function DownloadPage() {
           <p>
             <Link href="/versions">See what is new in version {latest.version}</Link>
           </p>
+          {github && (
+            <p>
+              <a href={github}>All files on GitHub</a>
+            </p>
+          )}
           <p>
             Something not working? <Link href="/report">Report a bug</Link>
           </p>

@@ -22,6 +22,9 @@ Then open http://localhost:3000.
 ## Put out a new version of the game
 
 The game files live on GitHub Releases. The website reads them, so you never edit code for a new version.
+The first releases are for PC only: without an APK the site says "Comes after the PC version" for Android.
+
+**Easiest:** open Claude in the game project and say "Publish version 0.5". By hand:
 
 1. On GitHub, open the releases repository, then **Releases**, then **Draft a new release**.
 2. Make a tag such as `v0.5`. The site shows it as "Version 0.5".
@@ -110,10 +113,9 @@ Open **Numbers** on the admin page.
 
 **Connect the game.** Until you do this, the game sends nothing.
 
-1. When the site is online, open `scripts/net/play_count.gd` in the PC project and in the Android project.
-2. Put the address between the quotes of `WEBSITE`, without a slash at the end: `const WEBSITE := "https://yoursite.vercel.app"`.
-3. For every new version, set the same number as the GitHub tag in both projects: Project Settings, Application, Config, Version.
-4. Export and release as usual.
+1. `WEBSITE` in `scripts/net/play_count.gd` of both games holds the address of this site. Change it there when you change the address in Vercel.
+   Games that people already have keep using the old address, so decide on the address before the first release.
+2. For every new version, the number in the game is the same as the GitHub tag. `tools/make_release.py` in the PC project takes care of it.
 
 Games that are already on somebody's phone or PC from before this do not count. Playing from Godot does not count either,
 but your own exported game does.
@@ -143,8 +145,8 @@ Until step 7 is done, the Report a bug page says that reports are not open yet.
 
 ## Before the first public release
 
-- Sign the APK with a real key. The present one has a test key, and players would have to uninstall the game when you change it.
-- Export Windows again. The build from 22 December is older than the new screens. Zip `PSS.exe` and `PSS.pck` together.
+- Build the updater first (`docs/specs/updater-plan.md` in the PC project), or players download the whole game again for the next version.
+- Later, before the first Android release: sign the APK with a real key. The present one has a test key, and players would have to uninstall the game when you change it.
 - Keep the line "made with elevenlabs.io" in the footer, and put it in the game's credits too. The free ElevenLabs plan asks for it, and does not allow earning money with the game.
 
 ## What moves

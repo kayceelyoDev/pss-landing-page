@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatBytes, formatDate, parseNotes, toReleases, type GitHubRelease } from "./parse-release.ts";
+import { formatBytes, formatDate, parseNotes, repoName, toReleases, type GitHubRelease } from "./parse-release.ts";
 
 const base: GitHubRelease = {
   tag_name: "v0.5",
@@ -60,4 +60,20 @@ test("sizes and Philippine dates", () => {
   assert.equal(formatBytes(597086337), "597 MB");
   assert.equal(formatBytes(1251578728), "1.25 GB");
   assert.equal(formatDate("2027-01-10T20:00:00Z"), "11 January 2027");
+});
+
+test("the repository may be a name or a pasted link", () => {
+  for (const setting of [
+    "me/pss-releases",
+    " me/pss-releases ",
+    "https://github.com/me/pss-releases",
+    "https://github.com/me/pss-releases.git",
+    "https://github.com/me/pss-releases/releases/",
+    "github.com/me/pss-releases/",
+  ]) {
+    assert.equal(repoName(setting), "me/pss-releases", setting);
+  }
+  assert.equal(repoName("me/releases"), "me/releases");
+  assert.equal(repoName(""), "");
+  assert.equal(repoName(undefined), "");
 });

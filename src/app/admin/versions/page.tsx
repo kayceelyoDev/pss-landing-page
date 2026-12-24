@@ -4,7 +4,7 @@ import { fileName, readNumbers, type Named } from "@/lib/numbers";
 import { platforms, UNKNOWN_VERSION, type Platform } from "@/lib/parse-report";
 import { formatBytes, formatDate, type Release } from "@/lib/parse-release";
 import { parseFileName } from "@/lib/parse-visit";
-import { getReleases } from "@/lib/releases";
+import { getReleases, releasesRepo } from "@/lib/releases";
 import { writeAddress } from "@/lib/report-address";
 import { bugsByVersion, type BugCount } from "@/lib/reports";
 import styles from "../admin.module.css";
@@ -21,7 +21,7 @@ const MOST_OTHERS = 10;
 
 export default async function VersionsPage() {
   const badges = await openAdmin("/admin/versions");
-  const repo = process.env.GITHUB_RELEASES_REPO?.trim();
+  const repo = releasesRepo();
   const [releases, always, week, bugs] = await Promise.all([
     getReleases().catch(() => null),
     readNumbers(null),

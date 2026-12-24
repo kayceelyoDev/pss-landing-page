@@ -7,7 +7,6 @@ export const localReleases: [Release, ...Release[]] = [
     date: "2026-12-23T00:00:00+08:00",
     testBuild: true,
     added: [
-      "First Android version, with touch controls and its own phone layout",
       "Walk around inside all seven ships",
       "Missions in free sailing: pick a port and a load",
       "New PC sailing screen with radar and chart in the corners",

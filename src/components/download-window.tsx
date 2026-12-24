@@ -63,9 +63,9 @@ export function DownloadWindow({ donate }: { /** Donations are open */ donate: b
             </>
           ) : (
             <>
-              <h2 id="download-title">The {name} version is coming soon</h2>
+              <h2 id="download-title">The {name} version is coming {platform === "android" ? "later" : "soon"}</h2>
               <p>
-                There is no file for {name} yet. You can already{" "}
+                {platform === "android" ? "The PC version comes first." : `There is no file for ${name} yet.`} You can already{" "}
                 <Link href="/versions" onClick={close}>
                   read what is new in version {version}
                 </Link>

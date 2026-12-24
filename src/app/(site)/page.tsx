@@ -12,13 +12,14 @@ import { Waves } from "@/components/waves";
 import { departure, scenes } from "@/content/scenes";
 import sunset from "@/images/sunset.jpg";
 import { formatDate, type Release } from "@/lib/parse-release";
-import { getReleases } from "@/lib/releases";
+import { getReleases, releasesPage } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
 export default async function HomePage() {
   const [[latest, previous], donations] = await Promise.all([getReleases(), openDonations()]);
   const ready = Boolean(latest.windows || latest.android);
+  const github = releasesPage();
 
   return (
     <>
@@ -42,7 +43,7 @@ export default async function HomePage() {
             <h1>Leave Cebu at sunset</h1>
             <p>
               Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for Windows
-              and Android.
+              {latest.android ? " and Android." : ", with Android to follow."}
             </p>
           </div>
           <DownloadLink release={latest} look="glass" />
@@ -68,13 +69,23 @@ export default async function HomePage() {
           <div>
             <h2>{ready ? `Download version ${latest.version}` : `Version ${latest.version} is coming soon`}</h2>
             <p className={styles.facts}>
-              {formatDate(latest.date)}.{latest.testBuild && " Test build."} Android needs a 64-bit phone and is tested
-              with 6&nbsp;GB of memory. The PC version is made on an RTX&nbsp;3050 laptop with 8&nbsp;GB.
+              {formatDate(latest.date)}.{latest.testBuild && " Test build."} The PC version is made on an RTX&nbsp;3050 laptop
+              with 8&nbsp;GB of memory.{" "}
+              {latest.android
+                ? "Android needs a 64-bit phone and is tested with 6\u00a0GB."
+                : "The Android version comes later."}
             </p>
             <DownloadLink release={latest} look="solid" />
-            <Link href="/download#install" className="text-link">
-              How to install
-            </Link>
+            <div className={styles.links}>
+              <Link href="/download#install" className="text-link">
+                How to install
+              </Link>
+              {github && (
+                <a href={github} className="text-link">
+                  All files on GitHub
+                </a>
+              )}
+            </div>
           </div>
           <div>
             <Changes release={latest} />

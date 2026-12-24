@@ -63,6 +63,11 @@
   font-size: clamp(32px, 3.6vw, 48px);
 }
 
+.columns section > p {
+  max-width: 42ch;
+  margin-top: 16px;
+}
+
 .columns h3 {
   margin-top: 28px;
   font-size: 20px;

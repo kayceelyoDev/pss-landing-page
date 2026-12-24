@@ -12,7 +12,7 @@ const hanken = localFont({
 });
 
 const description =
-  "Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for Windows and Android.";
+  "Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for Windows, with Android to follow.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

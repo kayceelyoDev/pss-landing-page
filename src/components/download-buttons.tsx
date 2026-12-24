@@ -39,7 +39,7 @@ function DownloadButton({ platform, release }: { platform: Platform; release: Re
       {platform === "windows" ? <WindowsIcon /> : <PhoneIcon />}
       <span className={styles.words}>
         <strong>{file ? `Download for ${platforms[platform]}` : platforms[platform]}</strong>
-        <span>{file ? formatBytes(file.bytes) : `Version ${version}, coming soon`}</span>
+        <span>{file ? formatBytes(file.bytes) : platform === "android" ? "Comes after the PC version" : `Version ${version}, coming soon`}</span>
       </span>
     </>
   );

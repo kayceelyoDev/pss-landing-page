@@ -1,7 +1,7 @@
 import { query } from "./database";
 import { countsVisits, lastGameDay } from "./numbers";
 import { formatBytes, formatDate } from "./parse-release";
-import { getReleases } from "./releases";
+import { getReleases, releasesRepo } from "./releases";
 import { siteUrl } from "./site";
 import { siteSettings } from "./site-settings";
 
@@ -12,7 +12,7 @@ export type SystemPart = { name: string; good: boolean; text: string };
 const NEARLY_FULL_BYTES = 800_000_000;
 
 export async function checkSystem(): Promise<SystemPart[]> {
-  const repo = process.env.GITHUB_RELEASES_REPO?.trim();
+  const repo = releasesRepo();
   const [size, releases, gameDay, settings] = await Promise.all([
     query<{ bytes: number }>("select pg_database_size(current_database())::float8 as bytes"),
     repo ? getReleases().catch(() => null) : null,
@@ -46,7 +46,7 @@ function databasePart(bytes: number): SystemPart {
   return { name: "Database", good: false, text: `Neon, ${used} of 1 GB. Delete old reports with screenshots to make room.` };
 }
 
-function filesText(repo: string | undefined, answered: boolean, files: number): string {
+function filesText(repo: string, answered: boolean, files: number): string {
   if (!repo) return "Not connected, so nobody can download the game yet. Set GITHUB_RELEASES_REPO in Vercel.";
   if (!answered) return `GitHub did not answer for ${repo}`;
   if (files === 0) return `${repo} is connected, but no version has a file yet`;

@@ -3,7 +3,7 @@ import { isAdmin } from "@/lib/admin";
 import { loginAddress } from "@/lib/admin-address";
 import { databaseReady } from "@/lib/database";
 import { countUnread, notify } from "@/lib/notifications";
-import { getReleases } from "@/lib/releases";
+import { getReleases, releasesRepo } from "@/lib/releases";
 import { countByStatus } from "@/lib/reports";
 
 /** The numbers in the side bar */
@@ -19,7 +19,7 @@ export async function openAdmin(here: string): Promise<Badges> {
 
 /** GitHub does not tell the website about a new version, so it is noticed when you open the admin. */
 async function tellNewVersion(): Promise<void> {
-  if (!process.env.GITHUB_RELEASES_REPO) return;
+  if (!releasesRepo()) return;
   const releases = await getReleases().catch(() => null);
   if (!releases) return;
   const { version } = releases[0];
