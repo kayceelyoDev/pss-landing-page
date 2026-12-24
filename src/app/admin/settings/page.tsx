@@ -16,7 +16,7 @@ import { SettingsForm } from "./settings-form";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const badges = await openAdmin();
+  const badges = await openAdmin("/admin/settings");
   const [settings, donations, system] = await Promise.all([readSettings(), readDonations(), checkSystem()]);
 
   return (

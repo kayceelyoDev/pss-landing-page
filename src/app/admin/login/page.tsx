@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { adminPassword, isAdmin, MIN_PASSWORD } from "@/lib/admin";
+import { adminAddress } from "@/lib/admin-address";
 import { databaseReady } from "@/lib/database";
 import styles from "../admin.module.css";
 import { LoginForm } from "./login-form";
@@ -8,14 +9,16 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Log in" };
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
+  const { to: sent, out } = await searchParams;
+  const to = adminAddress(sent);
   const ready = databaseReady() && adminPassword() !== null;
-  if (ready && (await isAdmin())) redirect("/admin");
+  if (ready && (await isAdmin())) redirect(to);
 
   return (
     <main id="main" className={styles.middle}>
       {ready ? (
-        <LoginForm />
+        <LoginForm to={to} loggedOut={out !== undefined} />
       ) : (
         <div className={styles.login}>
           <h1>Finish the setup first</h1>

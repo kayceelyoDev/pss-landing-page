@@ -13,8 +13,10 @@ const links = [
   { href: "/report", label: "Report a bug" },
 ];
 
+type Props = { /** Donations are open */ donate: boolean; /** For a page without a picture behind the bar */ plain?: boolean };
+
 /** The glass bar over the first picture of a page. On phones the links sit behind a Menu button. */
-export function HeaderBar({ donate }: { /** Donations are open */ donate: boolean }) {
+export function HeaderBar({ donate, plain }: Props) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -31,7 +33,7 @@ export function HeaderBar({ donate }: { /** Donations are open */ donate: boolea
 
   return (
     <header className={`wrap ${styles.header}`}>
-      <div className={`glass ${styles.bar}`}>
+      <div className={`glass ${styles.bar} ${plain ? styles.plain : ""}`}>
         <Link href="/" className={styles.brand}>
           <Image src={emblem} alt="" width={44} height={44} loading="eager" />
           Philippines Ship Simulator

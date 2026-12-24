@@ -41,6 +41,26 @@
   background: rgb(16 28 46 / 0.85);
 }
 
+.player {
+  position: relative;
+}
+
+.loading {
+  position: absolute;
+  top: clamp(12px, 2vw, 24px);
+  left: clamp(12px, 2vw, 24px);
+  max-width: calc(100% - 24px);
+  padding: 10px 18px;
+  color: #fff;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Kept in the page while it is empty, so screen readers notice when words come in. */
+.loading[data-shown="false"] {
+  padding: 0;
+}
+
 .film {
   display: block;
   width: 100%;

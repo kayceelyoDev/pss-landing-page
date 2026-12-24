@@ -1,3 +1,4 @@
+import { SafePicture } from "@/components/safe-picture";
 import { formatMoment, platforms, versionName } from "@/lib/parse-report";
 import type { Report } from "@/lib/reports";
 import styles from "../admin.module.css";
@@ -52,10 +53,14 @@ export function OpenedReport({ report, unread, listAddress }: Props) {
         )}
       </dl>
       {report.hasScreenshot && (
-        <a href={picture} target="_blank" className={styles.picture}>
-          {/* Private and already small, so it does not go through the picture service of Next.js. */}
-          <img src={picture} alt={`Screenshot of report ${report.id}, opens in full size`} />
-        </a>
+        // Private and already small, so it does not go through the picture service of Next.js.
+        <SafePicture
+          src={picture}
+          href={picture}
+          className={styles.picture}
+          alt={`Screenshot of report ${report.id}, opens in full size`}
+          failed="The screenshot did not load."
+        />
       )}
       <CopyButton text={asText.filter(Boolean).join("\n\n")} />
       <ReportEditor id={report.id} status={report.status} priority={report.priority} note={report.note} listAddress={listAddress} />

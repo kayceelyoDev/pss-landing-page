@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { priorities, statuses, type Priority, type Status } from "@/lib/parse-report";
-import { changeMany, deleteMany, type Result } from "../actions";
+import { changeMany, deleteMany } from "../actions";
 import styles from "../admin.module.css";
+import { attempt, type Result } from "../attempt";
+import { LinkBusy } from "../busy";
+import { tell } from "../messages";
 import { StatusText } from "../status-text";
 
 export type Row = {
@@ -22,7 +25,6 @@ export type Row = {
 export function ReportList({ rows, openedId }: { rows: Row[]; openedId?: number }) {
   const [ticked, setTicked] = useState<number[]>([]);
   const [asking, setAsking] = useState(false);
-  const [result, setResult] = useState<Result | null>(null);
   const [pending, start] = useTransition();
   // A changed report can leave this list, and must not be changed again without being seen.
   const chosen = ticked.filter((id) => rows.some((row) => row.id === id));
@@ -30,14 +32,14 @@ export function ReportList({ rows, openedId }: { rows: Row[]; openedId?: number 
   function tick(ids: number[]) {
     setTicked(ids);
     setAsking(false);
-    setResult(null);
   }
 
   function run(action: () => Promise<Result>) {
     start(async () => {
-      const answer = await action().catch(() => ({ done: false, message: "The website did not answer. Try again." }));
+      const answer = await attempt(action);
       if (answer.done) tick([]);
-      setResult(answer);
+      // At the bottom of the screen, because the changed reports can leave this list, and the list with them.
+      tell(answer);
     });
   }
 
@@ -68,16 +70,14 @@ export function ReportList({ rows, openedId }: { rows: Row[]; openedId?: number 
           <>
             <span>{chosen.length === 1 ? "Delete this report for good?" : `Delete these ${chosen.length} reports for good?`}</span>
             <button type="button" className={styles.danger} disabled={pending} onClick={() => run(() => deleteMany(chosen))}>
-              Delete
+              {pending ? "Deleting…" : "Delete"}
             </button>
-            <button type="button" className={styles.quiet} autoFocus onClick={() => setAsking(false)}>
+            <button type="button" className={styles.quiet} disabled={pending} autoFocus onClick={() => setAsking(false)}>
               Keep
             </button>
           </>
         )}
-        <span role="status" className={result?.done === false ? styles.bad : undefined}>
-          {result?.message}
-        </span>
+        {pending && !asking && <span>Saving…</span>}
       </div>
 
       <ul className={styles.list}>
@@ -100,6 +100,7 @@ export function ReportList({ rows, openedId }: { rows: Row[]; openedId?: number 
                 {row.priority !== "normal" && <span data-priority={row.priority}>{priorities[row.priority]} priority</span>}
               </span>
               <span className={styles.sent}>{row.sent}</span>
+              <LinkBusy />
             </Link>
           </li>
         ))}

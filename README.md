@@ -62,6 +62,10 @@ Open `/admin` on a computer or a phone. It has six pages:
 
 Notifications are only in the admin. Nothing is sent to your phone or email.
 
+Every change tells you whether it worked, beside the button or at the bottom of the screen. When you are logged out in
+the middle of something, log in on a new tab and press the button again. A page asks before you leave it with changes
+that are not saved.
+
 ## Take donations
 
 Open **Settings** on the admin page and go to **Donations**.
@@ -88,6 +92,9 @@ Players write on `/report`, and you read it on the page Bug reports.
   Only one program can use `.data` at a time. If the website runs twice on your PC, reports work only in the first one.
 - **Limits against spam:** 20 reports an hour from one internet address, 200 a day in all, and 10 wrong passwords an hour.
   They are at the top of `src/lib/limits.ts`.
+
+A report that a player did not send yet is kept in their own browser for seven days, without the email address and the
+screenshot. It is gone as soon as the report is sent.
 
 ## See how many people download and play
 

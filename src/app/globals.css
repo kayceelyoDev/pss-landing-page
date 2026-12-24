@@ -25,7 +25,7 @@ body {
   margin: 0;
   background: var(--sky);
   color: var(--ink);
-  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-family: var(--font-hanken, system-ui), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.6;
 }
@@ -115,6 +115,11 @@ button {
 
 .button-link:hover {
   background: #24406a;
+}
+
+.button-link:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .button-link.on-picture {

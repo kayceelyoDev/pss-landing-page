@@ -3,6 +3,7 @@
 import { refresh, revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { adminAddress } from "@/lib/admin-address";
 import { endOtherSessions, endSession, isAdmin, startSession } from "@/lib/admin";
 import { removeCode, renameCode, saveCode, saveDonationPage } from "@/lib/donations";
 import { forgetLogins, mayLogIn, visitorId, WRONG_PASSWORDS_PER_HOUR } from "@/lib/limits";
@@ -13,14 +14,13 @@ import { countryName, countryOf, deviceOf } from "@/lib/parse-visit";
 import { changeReports, deleteReports, PAGE_SIZE, updateReport } from "@/lib/reports";
 import { parseSettings, saveSettings } from "@/lib/settings";
 import { SETTINGS_TAG } from "@/lib/site-settings";
+import type { Result } from "./attempt";
 
-export type Result = { done: boolean; message: string };
-
-const LOGGED_OUT: Result = { done: false, message: "You are logged out. Copy what you wrote, load this page again and log in." };
+const LOGGED_OUT: Result = { done: false, message: "You are logged out, so nothing was changed. Log in, then press the button here again.", loggedOut: true };
 const IMPOSSIBLE: Result = { done: false, message: "This change is not possible." };
 
 /** Gives back a message when the login failed. */
-export async function logIn(_previous: string | null, form: FormData): Promise<string | null> {
+export async function logIn(form: FormData): Promise<string | null> {
   const from = await headers();
   const who = visitorId(from);
   const device = deviceOf(from.get("user-agent") ?? "");
@@ -46,12 +46,12 @@ export async function logIn(_previous: string | null, form: FormData): Promise<s
     link: "/admin/settings",
     once: `login ${place}`,
   });
-  redirect("/admin");
+  redirect(adminAddress(form.get("to")));
 }
 
-export async function logOut(): Promise<void> {
+export async function logOut(): Promise<Result> {
   await endSession();
-  redirect("/admin/login");
+  return { done: true, message: "You are logged out" };
 }
 
 export async function logOutOthers(): Promise<Result> {
@@ -94,11 +94,13 @@ export async function deleteMany(ids: number[]): Promise<Result> {
   return { done: true, message: count === 1 ? "Deleted 1 report" : `Deleted ${count} reports` };
 }
 
-/** Gives back a message when it failed. After deleting, the list opens again at `listAddress`. */
-export async function removeReport(id: number, listAddress: string): Promise<string> {
-  const result = await deleteMany([id]);
-  if (!result.done) return result.message;
-  redirect(listAddress.startsWith("/admin/reports?") ? listAddress : "/admin/reports");
+/** Deletes the report that is open. The browser then opens the list again, so this page is not drawn once more. */
+export async function removeReport(id: number): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!areIds([id])) return IMPOSSIBLE;
+  await deleteReports([id]);
+  await forgetReports([id]);
+  return { done: true, message: `Deleted report ${id}` };
 }
 
 /** The report is open on the screen, so its notification is read too. */
@@ -106,23 +108,29 @@ export async function sawReport(id: number): Promise<void> {
   if ((await isAdmin()) && Number.isInteger(id) && (await readAboutReports([id]))) refresh();
 }
 
-export async function openNotification(id: number): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+/** Marks a notification as read and gives the page it is about. */
+export async function openNotification(id: number): Promise<Result & { link?: string }> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!Number.isInteger(id)) return IMPOSSIBLE;
   const link = await setRead(id, true);
-  if (link?.startsWith("/admin")) redirect(link);
+  if (link?.startsWith("/admin")) return { done: true, message: "", link };
   refresh();
+  return { done: true, message: "" };
 }
 
-export async function markNotification(id: number, read: boolean): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+export async function markNotification(id: number, read: boolean): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!Number.isInteger(id)) return IMPOSSIBLE;
   await setRead(id, read);
   refresh();
+  return { done: true, message: "" };
 }
 
-export async function markAllRead(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+export async function markAllRead(): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
   await readAll();
   refresh();
+  return { done: true, message: "Marked all as read" };
 }
 
 export async function changeSettings(values: Record<string, unknown>): Promise<Result> {

@@ -3,16 +3,22 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { LIMITS } from "@/lib/parse-report";
 import type { Settings } from "@/lib/settings";
-import { changeSettings, type Result } from "../actions";
+import { changeSettings } from "../actions";
 import styles from "../admin.module.css";
+import { attempt, type Result } from "../attempt";
+import { Message } from "../messages";
 import { Panel } from "../panels";
+import { useUnsaved } from "../unsaved";
 
 type Switches = { [Name in keyof Settings]: Settings[Name] extends boolean ? Name : never }[keyof Settings];
 
 export function SettingsForm({ settings, visitsLocked }: { settings: Settings; /** COUNT_VISITS is off on the server */ visitsLocked: boolean }) {
   const [values, setValues] = useState(settings);
+  const [saved, setSaved] = useState(settings);
   const [result, setResult] = useState<Result | null>(null);
   const [pending, start] = useTransition();
+  const changed = (Object.keys(values) as (keyof Settings)[]).some((name) => values[name] !== saved[name]);
+  useUnsaved(changed);
 
   function change(part: Partial<Settings>) {
     setValues({ ...values, ...part });
@@ -36,9 +42,12 @@ export function SettingsForm({ settings, visitsLocked }: { settings: Settings; /
       className={styles.settings}
       onSubmit={(event) => {
         event.preventDefault();
-        start(async () =>
-          setResult(await changeSettings(values).catch(() => ({ done: false, message: "The website did not answer. Try again." }))),
-        );
+        setResult(null);
+        start(async () => {
+          const answer = await attempt(() => changeSettings(values));
+          if (answer.done) setSaved(values);
+          setResult(answer);
+        });
       }}
     >
       <Panel title="Website">
@@ -77,9 +86,8 @@ export function SettingsForm({ settings, visitsLocked }: { settings: Settings; /
         <button type="submit" className={styles.strong} disabled={pending}>
           {pending ? "Saving…" : "Save settings"}
         </button>
-        <p role="status" className={result?.done === false ? styles.bad : undefined}>
-          {result?.message}
-        </p>
+        <Message result={result} />
+        {changed && !result && !pending && <p className={styles.hint}>Not saved yet</p>}
       </div>
     </form>
   );

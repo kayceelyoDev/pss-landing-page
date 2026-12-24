@@ -5,18 +5,19 @@ import { formatMoment } from "@/lib/parse-report";
 import { toNumber } from "@/lib/report-address";
 import { markAllRead, markNotification, openNotification } from "../actions";
 import styles from "../admin.module.css";
+import { ActionButton, LinkBusy } from "../busy";
 import { openAdmin } from "../open-admin";
 import { Shell } from "../shell";
 
 export const metadata: Metadata = { title: "Notifications" };
 
 export default async function NotificationsPage({ searchParams }: PageProps<"/admin/notifications">) {
-  const badges = await openAdmin();
   const { show, page: sent } = await searchParams;
   const page = toNumber(typeof sent === "string" ? sent : undefined) ?? 1;
   const chosen = show === "unread" || isKind(show) ? show : "all";
-  const { notifications, more } = await listNotifications({ unread: chosen === "unread", kind: isKind(chosen) ? chosen : undefined }, page);
   const address = (to: number) => `/admin/notifications?show=${chosen}&page=${to}`;
+  const badges = await openAdmin(address(page));
+  const { notifications, more } = await listNotifications({ unread: chosen === "unread", kind: isKind(chosen) ? chosen : undefined }, page);
 
   return (
     <Shell
@@ -24,11 +25,9 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
       badges={badges}
       actions={
         badges.notifications > 0 && (
-          <form action={markAllRead}>
-            <button type="submit" className={styles.quiet}>
-              Mark all as read
-            </button>
-          </form>
+          <ActionButton action={markAllRead} tellDone className={styles.quiet}>
+            Mark all as read
+          </ActionButton>
         )
       }
     >
@@ -36,6 +35,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
         {[["all", "All"], ["unread", "Unread"], ...Object.entries(kinds)].map(([value, label]) => (
           <Link key={value} href={`/admin/notifications?show=${value}`} aria-current={chosen === value ? "page" : undefined}>
             {label} {value === "unread" && <span>{badges.notifications}</span>}
+            <LinkBusy />
           </Link>
         ))}
       </nav>
@@ -54,8 +54,8 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
 
       {(page > 1 || more) && (
         <nav className={styles.pages} aria-label="Pages">
-          {page > 1 && <Link href={address(page - 1)}>Newer</Link>}
-          {more && <Link href={address(page + 1)}>Older</Link>}
+          {page > 1 && <Link href={address(page - 1)}>Newer<LinkBusy /></Link>}
+          {more && <Link href={address(page + 1)}>Older<LinkBusy /></Link>}
         </nav>
       )}
       <p className={styles.hint}>
@@ -68,20 +68,18 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
 function Item({ item }: { item: Notification }) {
   return (
     <li data-unread={!item.read || undefined}>
-      <form action={openNotification.bind(null, item.id)}>
-        <button type="submit">
+      <div>
+        <ActionButton action={openNotification.bind(null, item.id)}>
           {!item.read && <span className={styles.unseen}>Unread: </span>}
           {item.title}
-        </button>
+        </ActionButton>
         {item.body && <p>{item.body}</p>}
         <p>{formatMoment(item.createdAt)}</p>
-      </form>
-      <form action={markNotification.bind(null, item.id, !item.read)}>
-        <button type="submit" className={styles.plain}>
-          {item.read ? "Mark as unread" : "Mark as read"}
-          <span className={styles.unseen}>: {item.title}</span>
-        </button>
-      </form>
+      </div>
+      <ActionButton action={markNotification.bind(null, item.id, !item.read)} className={styles.plain}>
+        {item.read ? "Mark as unread" : "Mark as read"}
+        <span className={styles.unseen}>: {item.title}</span>
+      </ActionButton>
     </li>
   );
 }

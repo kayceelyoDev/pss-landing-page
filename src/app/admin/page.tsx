@@ -6,6 +6,7 @@ import { formatMoment, platforms, versionName } from "@/lib/parse-report";
 import { countUrgent, listReports } from "@/lib/reports";
 import { checkSystem } from "@/lib/system";
 import styles from "./admin.module.css";
+import { LinkBusy } from "./busy";
 import { ColumnChart } from "./column-chart";
 import { openAdmin } from "./open-admin";
 import { Figure, format, Panel } from "./panels";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: { absolute: "Overview | PSS Admin" } 
 const dayName = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export default async function OverviewPage() {
-  const badges = await openAdmin();
+  const badges = await openAdmin("/admin");
   const [today, week, fortnight, latest, news, urgent, system] = await Promise.all([
     readNumbers(1),
     readNumbers(7),
@@ -38,8 +39,9 @@ export default async function OverviewPage() {
           <ul>
             {urgent > 0 && (
               <li>
-                <Link href="/admin/reports?status=all&sort=priority">
+                <Link href="/admin/reports?status=all&sort=priority" className={styles.holdsBusy}>
                   {urgent === 1 ? "1 open bug has high priority" : `${urgent} open bugs have high priority`}
+                  <LinkBusy />
                 </Link>
               </li>
             )}
@@ -60,12 +62,12 @@ export default async function OverviewPage() {
       </section>
 
       <div className={panels.pair}>
-        <Panel title="Latest bug reports" link={<Link href="/admin/reports?status=all">All reports</Link>}>
+        <Panel title="Latest bug reports" link={<Link href="/admin/reports?status=all">All reports<LinkBusy /></Link>}>
           {latest.reports.length === 0 && <p className={panels.small}>No reports yet</p>}
           <ul className={styles.short}>
             {latest.reports.slice(0, 5).map((report) => (
               <li key={report.id}>
-                <Link href={`/admin/reports?status=all&report=${report.id}`}>{report.what}</Link>
+                <Link href={`/admin/reports?status=all&report=${report.id}`}>{report.what}<LinkBusy /></Link>
                 <p>
                   <StatusText status={report.status} /> {platforms[report.platform]}, {versionName(report.version).toLowerCase()}
                 </p>
@@ -74,12 +76,12 @@ export default async function OverviewPage() {
           </ul>
         </Panel>
 
-        <Panel title="Unread notifications" link={<Link href="/admin/notifications">All notifications</Link>}>
+        <Panel title="Unread notifications" link={<Link href="/admin/notifications">All notifications<LinkBusy /></Link>}>
           {news.notifications.length === 0 && <p className={panels.small}>You have read everything</p>}
           <ul className={styles.short}>
             {news.notifications.slice(0, 5).map((item) => (
               <li key={item.id}>
-                <Link href={item.link}>{item.title}</Link>
+                <Link href={item.link}>{item.title}<LinkBusy /></Link>
                 <p>{formatMoment(item.createdAt)}</p>
               </li>
             ))}

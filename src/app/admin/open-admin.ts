@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin";
+import { loginAddress } from "@/lib/admin-address";
 import { databaseReady } from "@/lib/database";
 import { countUnread, notify } from "@/lib/notifications";
 import { getReleases } from "@/lib/releases";
@@ -8,9 +9,9 @@ import { countByStatus } from "@/lib/reports";
 /** The numbers in the side bar */
 export type Badges = { reports: number; notifications: number };
 
-/** Every admin page starts with this. Without a login it goes to the login page. */
-export async function openAdmin(): Promise<Badges> {
-  if (!databaseReady() || !(await isAdmin())) redirect("/admin/login");
+/** Every admin page starts with this. Without a login it goes to the login page, and from there back to `here`. */
+export async function openAdmin(here: string): Promise<Badges> {
+  if (!databaseReady() || !(await isAdmin())) redirect(loginAddress(here));
   await tellNewVersion();
   const [statuses, notifications] = await Promise.all([countByStatus(), countUnread()]);
   return { reports: statuses.new, notifications };

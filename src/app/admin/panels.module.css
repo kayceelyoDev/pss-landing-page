@@ -54,6 +54,7 @@
 }
 
 .head a {
+  position: relative;
   text-underline-offset: 4px;
 }
 

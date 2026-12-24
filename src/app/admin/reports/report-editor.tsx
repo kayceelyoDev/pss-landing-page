@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { LIMITS, priorities, statuses, type Priority, type Status } from "@/lib/parse-report";
-import { removeReport, saveReport, type Result } from "../actions";
+import { removeReport, saveReport } from "../actions";
 import styles from "../admin.module.css";
-
-const NO_ANSWER = "The website did not answer. Check your internet connection and try again.";
+import { attempt, type Result } from "../attempt";
+import { Message, tell } from "../messages";
+import { useUnsaved } from "../unsaved";
 
 type Props = { id: number; status: Status; priority: Priority; note: string; listAddress: string };
 
@@ -16,18 +18,31 @@ export function ReportEditor({ id, status, priority, note, listAddress }: Props)
   const [newNote, setNewNote] = useState(note);
   const [result, setResult] = useState<Result | null>(null);
   const [asking, setAsking] = useState(false);
-  const [pending, start] = useTransition();
+  const [saved, setSaved] = useState({ status: status as string, priority: priority as string, note });
+  const [deleting, startDeleting] = useTransition();
+  const [saving, startSaving] = useTransition();
+  const router = useRouter();
+  const pending = deleting || saving;
+  const changed = newStatus !== saved.status || newPriority !== saved.priority || newNote !== saved.note;
+  useUnsaved(changed && !deleting);
 
   function save() {
-    start(async () => {
-      setResult(await saveReport(id, { status: newStatus, priority: newPriority, note: newNote }).catch(() => ({ done: false, message: NO_ANSWER })));
+    const now = { status: newStatus, priority: newPriority, note: newNote };
+    setResult(null);
+    startSaving(async () => {
+      const answer = await attempt(() => saveReport(id, now));
+      if (answer.done) setSaved(now);
+      setResult(answer);
     });
   }
 
   function remove() {
-    start(async () => {
-      const message = await removeReport(id, listAddress);
-      if (message) setResult({ done: false, message });
+    setResult(null);
+    startDeleting(async () => {
+      const answer = await attempt(() => removeReport(id));
+      if (!answer.done) return setResult(answer);
+      tell(answer);
+      startDeleting(() => router.push(listAddress, { scroll: false }));
     });
   }
 
@@ -67,18 +82,17 @@ export function ReportEditor({ id, status, priority, note, listAddress }: Props)
 
       <div className={styles.buttons}>
         <button type="submit" className={styles.strong} disabled={pending}>
-          Save
+          {saving ? "Saving…" : "Save"}
         </button>
-        <p role="status" className={result?.done === false ? styles.bad : undefined}>
-          {result?.message}
-        </p>
+        <Message result={result} />
+        {changed && !result && !pending && <p className={styles.hint}>Not saved yet</p>}
         {asking ? (
           <div className={styles.sure}>
             <span>Delete this report for good?</span>
             <button type="button" className={styles.danger} disabled={pending} onClick={remove}>
-              Delete
+              {deleting ? "Deleting…" : "Delete"}
             </button>
-            <button type="button" className={styles.quiet} autoFocus onClick={() => setAsking(false)}>
+            <button type="button" className={styles.quiet} disabled={pending} autoFocus onClick={() => setAsking(false)}>
               Keep
             </button>
           </div>

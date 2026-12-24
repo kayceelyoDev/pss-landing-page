@@ -3,26 +3,40 @@
 import { useEffect, useState, useTransition } from "react";
 import { DONATION_LIMITS, MAX_CODE_BYTES, wayNames, ways, type DonationCode, type Donations, type Way } from "@/lib/parse-donations";
 import { shrinkPicture } from "@/lib/shrink-picture";
-import { changeDonations, type Result } from "../actions";
+import { SafePicture } from "@/components/safe-picture";
+import { changeDonations } from "../actions";
 import styles from "../admin.module.css";
+import { attempt, type Result } from "../attempt";
+import { Message } from "../messages";
 import { Panel } from "../panels";
+import { useUnsaved } from "../unsaved";
 
 export function DonationsForm({ donations }: { donations: Donations }) {
   const [on, setOn] = useState(donations.on);
   const [words, setWords] = useState(donations.words);
   const [result, setResult] = useState<Result | null>(null);
   const [pending, start] = useTransition();
+  const [changed, setChanged] = useState(false);
+  /** Pictures that are being made smaller */
+  const [preparing, setPreparing] = useState(0);
+  useUnsaved(changed);
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        start(async () =>
-          setResult(await changeDonations(form).catch(() => ({ done: false, message: "The website did not answer. Try again." }))),
-        );
+        setResult(null);
+        start(async () => {
+          const answer = await attempt(() => changeDonations(form));
+          if (answer.done) setChanged(false);
+          setResult(answer);
+        });
       }}
-      onChange={() => setResult(null)}
+      onChange={() => {
+        setResult(null);
+        setChanged(true);
+      }}
     >
       <Panel title="Donations">
         <label className={styles.switch}>
@@ -55,24 +69,23 @@ export function DonationsForm({ donations }: { donations: Donations }) {
           {wayNames.map((way) => {
             const code = donations.codes.find((saved) => saved.way === way);
             // A saved picture has a new mark, so its part of the form starts fresh.
-            return <CodePicker key={`${way} ${code?.mark}`} way={way} code={code} />;
+            return <CodePicker key={`${way} ${code?.mark}`} way={way} code={code} onPreparing={(on) => setPreparing((count) => count + (on ? 1 : -1))} />;
           })}
         </div>
 
         <div className={styles.buttons}>
-          <button type="submit" className={styles.strong} disabled={pending}>
-            {pending ? "Saving…" : "Save donations"}
+          <button type="submit" className={styles.strong} disabled={pending || preparing > 0}>
+            {pending ? "Saving…" : preparing > 0 ? "Preparing the picture…" : "Save donations"}
           </button>
-          <p role="status" className={result?.done === false ? styles.bad : undefined}>
-            {result?.message}
-          </p>
+          <Message result={result} />
+          {changed && !result && !pending && <p className={styles.hint}>Not saved yet</p>}
         </div>
       </Panel>
     </form>
   );
 }
 
-function CodePicker({ way, code }: { way: Way; code?: DonationCode }) {
+function CodePicker({ way, code, onPreparing }: { way: Way; code?: DonationCode; onPreparing: (on: boolean) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [removed, setRemoved] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -85,7 +98,9 @@ function CodePicker({ way, code }: { way: Way; code?: DonationCode }) {
   async function pick(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) return setPicked(null);
-    const small = await shrinkPicture(file, MAX_CODE_BYTES);
+    onPreparing(true);
+    const small = await shrinkPicture(file, MAX_CODE_BYTES).catch(() => null);
+    onPreparing(false);
     setFailed(!small);
     if (!small) {
       input.value = "";
@@ -102,7 +117,7 @@ function CodePicker({ way, code }: { way: Way; code?: DonationCode }) {
     <fieldset className={styles.code}>
       <legend>{ways[way]}</legend>
       {/* One of these pictures is still only in this browser, so Next.js cannot resize it. */}
-      {shown ? <img src={shown} alt={`Your ${ways[way]} QR code`} /> : <p className={styles.hint}>No QR code yet</p>}
+      {shown ? <SafePicture key={shown} src={shown} alt={`Your ${ways[way]} QR code`} failed="The picture did not load." /> : <p className={styles.hint}>No QR code yet</p>}
 
       <label htmlFor={`${way}-picture`}>{shown ? "Choose another picture" : "Picture of your QR code"}</label>
       <input id={`${way}-picture`} name={`${way}-picture`} type="file" accept="image/*" onChange={(event) => void pick(event.currentTarget)} />

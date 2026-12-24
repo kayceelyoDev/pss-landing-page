@@ -7,6 +7,7 @@ import { getReleases } from "@/lib/releases";
 import { siteSettings } from "@/lib/site-settings";
 import admin from "../admin.module.css";
 import { BarList } from "../bar-list";
+import { LinkBusy } from "../busy";
 import { ColumnChart } from "../column-chart";
 import { openAdmin } from "../open-admin";
 import { Figure, format, Panel } from "../panels";
@@ -19,10 +20,9 @@ const ranges = { "1": "Today", "7": "7 days", "30": "30 days", all: "All time" }
 type Range = keyof typeof ranges;
 
 export default async function NumbersPage({ searchParams }: PageProps<"/admin/numbers">) {
-  const badges = await openAdmin();
-
   const { days } = await searchParams;
   const range: Range = typeof days === "string" && Object.hasOwn(ranges, days) ? (days as Range) : "30";
+  const badges = await openAdmin(`/admin/numbers?days=${range}`);
   const [now, always, releases, settings] = await Promise.all([
     readNumbers(range === "all" ? null : Number(range)),
     readNumbers(null),
@@ -43,6 +43,7 @@ export default async function NumbersPage({ searchParams }: PageProps<"/admin/nu
         {Object.entries(ranges).map(([value, label]) => (
           <Link key={value} href={`/admin/numbers?days=${value}`} aria-current={value === range ? "page" : undefined}>
             {label}
+            <LinkBusy />
           </Link>
         ))}
       </nav>

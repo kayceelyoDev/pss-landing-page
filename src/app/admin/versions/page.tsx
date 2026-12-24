@@ -8,6 +8,7 @@ import { getReleases } from "@/lib/releases";
 import { writeAddress } from "@/lib/report-address";
 import { bugsByVersion, type BugCount } from "@/lib/reports";
 import styles from "../admin.module.css";
+import { LinkBusy } from "../busy";
 import { openAdmin } from "../open-admin";
 import { format, Panel } from "../panels";
 import panels from "../panels.module.css";
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Versions" };
 const MOST_OTHERS = 10;
 
 export default async function VersionsPage() {
-  const badges = await openAdmin();
+  const badges = await openAdmin("/admin/versions");
   const repo = process.env.GITHUB_RELEASES_REPO?.trim();
   const [releases, always, week, bugs] = await Promise.all([
     getReleases().catch(() => null),
@@ -127,8 +128,9 @@ function Bugs({ bug }: { bug?: BugCount }) {
   if (!bug) return "0";
   const link = writeAddress({ status: "all", platform: bug.platform, version: bug.version });
   return (
-    <Link href={link}>
+    <Link href={link} className={styles.holdsBusy}>
       {bug.open} of {bug.total}
+      <LinkBusy />
     </Link>
   );
 }

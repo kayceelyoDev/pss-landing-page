@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logOut } from "./actions";
+import { ActionButton, LinkBusy } from "./busy";
 import styles from "./admin.module.css";
 import type { Badges } from "./open-admin";
 
@@ -61,16 +62,22 @@ export function SideBar({ badges }: { badges: Badges }) {
                   <span className={styles.unseen}> {badgeText}</span>
                 </span>
               )}
+              <LinkBusy />
             </Link>
           ))}
         </nav>
         <div className={styles.leave}>
           <Link href="/">View website</Link>
-          <form action={logOut}>
-            <button type="submit">Log out</button>
-          </form>
+          <ActionButton action={leave}>Log out</ActionButton>
         </div>
       </div>
     </div>
   );
+}
+
+async function leave() {
+  const result = await logOut();
+  // Loads everything again, so no private page stays in this browser's memory.
+  if (result.done) window.location.assign("/admin/login?out");
+  return result;
 }

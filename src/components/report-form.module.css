@@ -13,6 +13,37 @@
   font-size: clamp(30px, 3.4vw, 44px);
 }
 
+.thanks svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  color: #1f7a45;
+}
+
+.restored {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: var(--round);
+  background: var(--sky);
+}
+
+/* They take no room while they are empty, but screen readers still know them. */
+.preparing:empty,
+.offline:empty {
+  position: absolute;
+}
+
+.preparing,
+.offline {
+  font-weight: 600;
+}
+
 .thanks:focus {
   outline: none;
 }

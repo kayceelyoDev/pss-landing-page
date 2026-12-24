@@ -1,15 +1,25 @@
 "use client";
 
-import styles from "../message.module.css";
+import Link from "next/link";
+import { HeaderBar } from "@/components/header-bar";
+import { Problem } from "@/components/problem";
 
-export default function ErrorPage() {
+export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <main id="main" className={`wrap ${styles.message}`}>
-      <h1>The versions did not load</h1>
-      <p>GitHub, where the game files are kept, did not answer. Wait a minute, then try again.</p>
-      <button type="button" className={styles.retry} onClick={() => window.location.reload()}>
-        Try again
-      </button>
-    </main>
+    <>
+      <HeaderBar donate={false} plain />
+      <Problem
+        title="This page did not load"
+        retry={retry}
+        links={
+          <>
+            <Link href="/">Go to the home page</Link>
+            <Link href="/report">Report a bug</Link>
+          </>
+        }
+      >
+        <p>The website could not get everything it needs for this page. Wait a minute, then try again.</p>
+      </Problem>
+    </>
   );
 }

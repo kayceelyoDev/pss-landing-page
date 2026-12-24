@@ -30,3 +30,20 @@ export function DownloadIcon() {
     </svg>
   );
 }
+
+export function CheckIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m4 10.6 4 4 8-9.2" />
+    </svg>
+  );
+}
+
+export function AlertIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" />
+      <path d="M10 5.8v5M10 14v.1" />
+    </svg>
+  );
+}

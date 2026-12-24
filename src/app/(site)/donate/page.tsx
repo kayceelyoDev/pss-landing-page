@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SafePicture } from "@/components/safe-picture";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
 import mooring from "@/images/mooring.jpg";
@@ -73,7 +74,11 @@ function Giving({ donations: { words, codes } }: { donations: Donations }) {
           <li key={way}>
             <h2>{ways[way]}</h2>
             {/* A resized QR code can become hard to scan, so it is shown just as it was saved. */}
-            <img src={`/api/donate/${way}?v=${mark}`} alt={`QR code for ${ways[way]}`} />
+            <SafePicture
+              src={`/api/donate/${way}?v=${mark}`}
+              alt={`QR code for ${ways[way]}`}
+              failed="This QR code did not load. Check your internet connection."
+            />
             {holder && <p>{holder}</p>}
             <a href={`/api/donate/${way}?v=${mark}`} download={`pss-${way}-qr.jpg`} className="button-link">
               Save picture
