@@ -30,3 +30,8 @@ export function checkToken(token: string, password: string, now = Date.now()): b
   const [expires = "", signature = ""] = token.split(".");
   return /^\d{1,15}$/.test(expires) && same(signature, sign(expires, password)) && Number(expires) > now;
 }
+
+/** When a login began, in milliseconds. Only means something for a token that was checked. */
+export function startOf(token: string): number {
+  return Number(token.split(".")[0]) - SESSION_SECONDS * 1000;
+}

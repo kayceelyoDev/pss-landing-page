@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import { logIn } from "./actions";
-import styles from "./admin.module.css";
+import { logIn } from "../actions";
+import styles from "../admin.module.css";
 
 export function LoginForm() {
   const [message, action, pending] = useActionState(logIn, null);
   return (
     <form action={action} className={styles.login}>
-      <h1>Bug reports</h1>
+      <h1>PSS Admin</h1>
       <label htmlFor="password">Password</label>
       <input
         id="password"
@@ -23,7 +23,7 @@ export function LoginForm() {
           {message}
         </p>
       )}
-      <button type="submit" className={styles.main} disabled={pending}>
+      <button type="submit" className={styles.strong} disabled={pending}>
         {pending ? "Logging in…" : "Log in"}
       </button>
     </form>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import styles from "./numbers.module.css";
+import styles from "./panels.module.css";
 
 type Props = { unit: string; columns: { label: string; amount: number }[] };
 

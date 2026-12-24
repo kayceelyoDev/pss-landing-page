@@ -44,7 +44,27 @@ const TABLES = [
     place text not null,
     primary key (day, what, who)
   )`,
+  "alter table reports add column if not exists priority text not null default 'normal'",
+  // Each value is JSON. A setting without a row has its standard value.
+  `create table if not exists settings (
+    name text primary key,
+    value text not null
+  )`,
+  // `once` names an event that is told only one time, such as "version 0.5".
+  `create table if not exists notifications (
+    id integer generated always as identity primary key,
+    created_at timestamptz not null default now(),
+    kind text not null,
+    title text not null,
+    body text not null,
+    link text not null,
+    once text unique,
+    read_at timestamptz
+  )`,
 ];
+
+/** All in one trip to the database, because every new server starts with it. */
+const SETUP = `do $setup$ begin ${TABLES.join("; ")}; end $setup$`;
 
 /** Kept on globalThis, so a hot reload does not open the local database a second time. */
 const shared = globalThis as { pssDatabase?: Promise<Query>; pssFolderIsMine?: boolean };
@@ -72,7 +92,7 @@ async function connect(): Promise<Query> {
   const url = process.env.DATABASE_URL;
   const run = url ? await connectOnline(url) : await connectLocal();
   // Two servers starting together can both try to make a table. The second try then finds it there.
-  for (const table of TABLES) await run(table).catch(() => run(table));
+  await run(SETUP).catch(() => run(SETUP));
   return run;
 }
 

@@ -1,17 +1,5 @@
-.main {
-  --data: #2a62a8;
-  --quiet: #44566f;
-  --line: #d3dce6;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 1320px;
-  margin-inline: auto;
-  padding: 20px 24px 56px;
-}
-
-.main h2 {
+.panel h2,
+.figures h2 {
   font-size: 18px;
   font-weight: 650;
   letter-spacing: 0;
@@ -55,6 +43,18 @@
   padding: 24px 28px;
   border-radius: var(--round-large);
   background: #fff;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.head a {
+  text-underline-offset: 4px;
 }
 
 .readout {
@@ -136,28 +136,28 @@
   cursor: pointer;
 }
 
-.main table {
+.panel table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.main th,
-.main td {
+.panel th,
+.panel td {
   padding: 10px 12px 10px 0;
   border-bottom: 1px solid var(--line);
   text-align: right;
 }
 
-.main th:first-child {
+.panel th:first-child {
   text-align: left;
 }
 
-.main th {
+.panel th {
   font-weight: 500;
 }
 
-.main thead th {
+.panel thead th {
   color: var(--quiet);
   font-size: 15px;
 }
@@ -220,10 +220,6 @@
 }
 
 @media (max-width: 640px) {
-  .main {
-    padding-inline: 16px;
-  }
-
   .figures {
     grid-template-columns: 1fr;
     padding: 24px 20px;

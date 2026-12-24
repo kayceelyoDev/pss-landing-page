@@ -1,7 +1,7 @@
 # PSS website
 
 The website for Philippines Ship Simulator: a home page, a Versions page with the Windows and Android
-downloads, a Report a bug page for players, and a private admin page with the reports and the numbers.
+downloads, a Report a bug page for players, and a private admin with the reports, the numbers and the settings.
 Next.js and TypeScript. It is separate from the game project, so Godot never imports these files.
 
 ## Run it on your PC
@@ -17,7 +17,7 @@ Then open http://localhost:3000.
 |---|---|
 | `npm run dev` | Runs the site while you change it |
 | `npm run build` | Builds the finished site and checks the types |
-| `npm test` | Tests how releases are read, and how bug reports are checked, saved and protected |
+| `npm test` | Tests the releases, bug reports, numbers, notifications, settings and login |
 
 ## Put out a new version of the game
 
@@ -47,9 +47,24 @@ Drafts are never shown. Other headings, such as "Known problems", stay on GitHub
 
 The newest version is the one published last. If GitHub is down, visitors keep seeing the last good page.
 
+## The admin
+
+Open `/admin` on a computer or a phone. It has six pages:
+
+| Page | What you see there |
+|---|---|
+| Overview | Today's players and visitors, the latest reports, and what still needs to be done |
+| Bug reports | Every report, with search, status and priority. Tick several to change or delete them together, or save the list as a file for Excel. |
+| Numbers | How many people download and play |
+| Versions | Every version with its files, downloads, players and open bugs |
+| Notifications | New bug reports, new versions, round numbers of players, and logins |
+| Settings | A notice on the website, bug reports on or off, counting visits on or off, which notifications you want, and a check of the system |
+
+Notifications are only in the admin. Nothing is sent to your phone or email.
+
 ## Read the bug reports
 
-Players write on `/report`. You read the reports on `/admin`, on a computer or a phone.
+Players write on `/report`, and you read it on the page Bug reports.
 
 - **Password:** on your PC it is in the file `.env.local`. You can change it to any password of at least 12 letters.
   A new password logs out every device. Without a password, the admin page stays closed.
@@ -58,8 +73,6 @@ Players write on `/report`. You read the reports on `/admin`, on a computer or a
   Only one program can use `.data` at a time. If the website runs twice on your PC, reports work only in the first one.
 - **Limits against spam:** 20 reports an hour from one internet address, 200 a day in all, and 10 wrong passwords an hour.
   They are at the top of `src/lib/limits.ts`.
-
-There is no message when a new report comes in. Open the admin page to see them.
 
 ## See how many people download and play
 
@@ -87,8 +100,9 @@ but your own exported game does.
 game's part in its settings, under "Count me as a player".
 
 **If the free database runs out of hours:** Neon's free plan has a monthly limit, and every visit wakes the database up.
-A site with visitors all day long can reach it, and then bug reports fail too. Set `COUNT_VISITS` to `off` in Vercel to stop
-counting website visits only; the game and the bug reports go on.
+A site with visitors all day long can reach it, and then bug reports fail too. Turn off **Count visits**
+on the Settings page to stop counting website visits only; the game and the bug reports go on. If the database is already
+out of hours, that page cannot save. Then set `COUNT_VISITS` to `off` in Vercel.
 
 ## Put the site online
 
@@ -129,7 +143,7 @@ Everyone can also stop the movement with the button at the bottom of the page.
 | `public/episode-1.mp4` | The film |
 | `public/scenes/` | The silent moving pictures behind the scenes, one size for computers and one for phones |
 | `scripts/make-loops.py` | Makes those moving pictures again from the film clips in the game project |
-| `src/lib/` | Reading GitHub Releases, saving bug reports, the admin login |
-| `src/app/admin/` | The private admin page: bug reports and numbers |
+| `src/lib/` | Reading GitHub Releases, saving bug reports, notifications, settings, the admin login |
+| `src/app/admin/` | The private admin, one folder for each page |
 | `src/app/api/game/` | Where the game tells that it was opened |
 | `src/components/`, `src/app/` | The parts and the pages |

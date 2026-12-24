@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { databaseReady, query } from "./database.ts";
 import { visitorId } from "./limits.ts";
+import { platforms } from "./parse-report.ts";
 import type { GameFileName, GameStart } from "./parse-visit.ts";
 
 /** `first` and `played` come from the game itself, the others from the website. */
@@ -98,4 +99,16 @@ export async function readNumbers(days: number | null): Promise<Numbers> {
 
 export function sum(list: Named[]): number {
   return list.reduce((total, { amount }) => total + amount, 0);
+}
+
+export function byPlatform(list: Named[]): string {
+  return Object.entries(platforms)
+    .map(([platform, label]) => `${label} ${sum(list.filter(({ name }) => name.startsWith(`${platform} `))).toLocaleString("en")}`)
+    .join(", ");
+}
+
+/** The last day a game told that it was opened, as 2026-12-24, or null */
+export async function lastGameDay(): Promise<string | null> {
+  const rows = await query<{ day: string | null }>("select to_char(max(day), 'YYYY-MM-DD') as day from counts where kind = 'played'");
+  return rows[0]?.day ?? null;
 }

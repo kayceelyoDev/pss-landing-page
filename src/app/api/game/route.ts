@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { databaseReady } from "@/lib/database";
 import { mayCountGame, visitorId } from "@/lib/limits";
-import { countGame } from "@/lib/numbers";
+import { countGame, readNumbers, sum } from "@/lib/numbers";
+import { tellPlayers } from "@/lib/notifications";
 import { parseGameStart } from "@/lib/parse-visit";
 
 /**
@@ -21,6 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     if (!(await mayCountGame(visitorId(request.headers)))) return new Response(null, { status: 429 });
     await countGame(start);
+    if (start.first) after(async () => tellPlayers(sum((await readNumbers(null)).lists.first)));
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("An opened game could not be counted:", error);

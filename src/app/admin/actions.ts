@@ -1,44 +1,135 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { endSession, isAdmin, startSession } from "@/lib/admin";
-import { forgetLogins, mayLogIn, visitorId } from "@/lib/limits";
-import { cleanText, isStatus, LIMITS } from "@/lib/parse-report";
-import { deleteReport, updateReport } from "@/lib/reports";
+import { endOtherSessions, endSession, isAdmin, startSession } from "@/lib/admin";
+import { forgetLogins, mayLogIn, visitorId, WRONG_PASSWORDS_PER_HOUR } from "@/lib/limits";
+import { forgetReports, notify, readAboutReports, readAll, setRead } from "@/lib/notifications";
+import { cleanText, isPriority, isStatus, LIMITS } from "@/lib/parse-report";
+import { countryName, countryOf, deviceOf } from "@/lib/parse-visit";
+import { changeReports, deleteReports, PAGE_SIZE, updateReport } from "@/lib/reports";
+import { parseSettings, saveSettings } from "@/lib/settings";
+import { SETTINGS_TAG } from "@/lib/site-settings";
 
-const LOGGED_OUT = "You are logged out. Copy your note, load this page again and log in.";
+export type Result = { done: boolean; message: string };
+
+const LOGGED_OUT: Result = { done: false, message: "You are logged out. Copy what you wrote, load this page again and log in." };
+const IMPOSSIBLE: Result = { done: false, message: "This change is not possible." };
 
 /** Gives back a message when the login failed. */
 export async function logIn(_previous: string | null, form: FormData): Promise<string | null> {
-  const who = visitorId(await headers());
-  if (!(await mayLogIn(who))) return "Too many wrong passwords. Try again in an hour.";
+  const from = await headers();
+  const who = visitorId(from);
+  const device = deviceOf(from.get("user-agent") ?? "");
+  const country = countryOf(from);
+  const place = country ? `${device}, ${countryName(country)}` : device;
+
+  if (!(await mayLogIn(who))) {
+    await notify({
+      kind: "login",
+      title: `Somebody typed a wrong password ${WRONG_PASSWORDS_PER_HOUR} times`,
+      body: `${place}. They are locked out for an hour. If this was not you, make sure your password is long.`,
+      link: "/admin/settings",
+      once: `wrong ${who} ${new Date().toISOString().slice(0, 13)}`,
+    });
+    return "Too many wrong passwords. Try again in an hour.";
+  }
   if (!(await startSession(String(form.get("password") ?? "")))) return "This password is not right.";
   await forgetLogins(who);
-  refresh();
-  return null;
+  await notify({
+    kind: "login",
+    title: "First login from a new kind of device or country",
+    body: `${place}. If this was not you, change ADMIN_PASSWORD.`,
+    link: "/admin/settings",
+    once: `login ${place}`,
+  });
+  redirect("/admin");
 }
 
 export async function logOut(): Promise<void> {
   await endSession();
-  redirect("/admin");
+  redirect("/admin/login");
 }
 
-export async function saveReport(id: number, status: string, note: string): Promise<{ saved: boolean; message: string }> {
-  if (!(await isAdmin())) return { saved: false, message: LOGGED_OUT };
-  const text = cleanText(note);
-  if (!Number.isInteger(id) || !isStatus(status)) return { saved: false, message: "This change is not possible." };
-  if (text.length > LIMITS.note) return { saved: false, message: `The note is too long: at most ${LIMITS.note} letters.` };
-  if (!(await updateReport(id, status, text))) return { saved: false, message: "This report no longer exists." };
+export async function logOutOthers(): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  await endOtherSessions();
+  return { done: true, message: "Every other browser is logged out" };
+}
+
+export async function saveReport(id: number, change: { status: string; priority: string; note: string }): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  const { status, priority } = change;
+  const note = cleanText(change.note);
+  if (!Number.isInteger(id) || !isStatus(status) || !isPriority(priority)) return IMPOSSIBLE;
+  if (note.length > LIMITS.note) return { done: false, message: `The note is too long: at most ${LIMITS.note} letters.` };
+  if (!(await updateReport(id, { status, priority, note }))) return { done: false, message: "This report no longer exists." };
   refresh();
-  return { saved: true, message: "Saved" };
+  return { done: true, message: "Saved" };
+}
+
+function areIds(ids: unknown): ids is number[] {
+  return Array.isArray(ids) && ids.length > 0 && ids.length <= PAGE_SIZE && ids.every((id) => Number.isInteger(id) && id > 0 && id < 1e9);
+}
+
+export async function changeMany(ids: number[], change: { status?: string; priority?: string }): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  const { status, priority } = change;
+  if (!areIds(ids) || (status !== undefined && !isStatus(status)) || (priority !== undefined && !isPriority(priority))) return IMPOSSIBLE;
+  const count = await changeReports(ids, { status, priority });
+  await readAboutReports(ids);
+  refresh();
+  return { done: true, message: count === 1 ? "Changed 1 report" : `Changed ${count} reports` };
+}
+
+export async function deleteMany(ids: number[]): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!areIds(ids)) return IMPOSSIBLE;
+  const count = await deleteReports(ids);
+  await forgetReports(ids);
+  refresh();
+  return { done: true, message: count === 1 ? "Deleted 1 report" : `Deleted ${count} reports` };
 }
 
 /** Gives back a message when it failed. After deleting, the list opens again at `listAddress`. */
 export async function removeReport(id: number, listAddress: string): Promise<string> {
+  const result = await deleteMany([id]);
+  if (!result.done) return result.message;
+  redirect(listAddress.startsWith("/admin/reports?") ? listAddress : "/admin/reports");
+}
+
+/** The report is open on the screen, so its notification is read too. */
+export async function sawReport(id: number): Promise<void> {
+  if ((await isAdmin()) && Number.isInteger(id) && (await readAboutReports([id]))) refresh();
+}
+
+export async function openNotification(id: number): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const link = await setRead(id, true);
+  if (link?.startsWith("/admin")) redirect(link);
+  refresh();
+}
+
+export async function markNotification(id: number, read: boolean): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  await setRead(id, read);
+  refresh();
+}
+
+export async function markAllRead(): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  await readAll();
+  refresh();
+}
+
+export async function changeSettings(values: Record<string, unknown>): Promise<Result> {
   if (!(await isAdmin())) return LOGGED_OUT;
-  if (!Number.isInteger(id)) return "This report no longer exists.";
-  await deleteReport(id);
-  redirect(listAddress.startsWith("/admin?") ? listAddress : "/admin");
+  if (typeof values !== "object" || values === null) return IMPOSSIBLE;
+  const settings = parseSettings(values);
+  if (settings.noticeOn && !settings.notice) return { done: false, message: "Write the notice first, or turn it off." };
+  await saveSettings(settings);
+  updateTag(SETTINGS_TAG);
+  revalidatePath("/", "layout");
+  return { done: true, message: "Saved. The website uses it now." };
 }

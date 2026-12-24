@@ -2,9 +2,13 @@
 
 export const platforms = { windows: "Windows", android: "Android" } as const;
 export const statuses = { new: "New", working: "Working on it", fixed: "Fixed", "not-a-bug": "Not a bug" } as const;
+export const priorities = { high: "High", normal: "Normal", low: "Low" } as const;
+export const sorts = { newest: "Newest first", oldest: "Oldest first", priority: "High priority first" } as const;
 
 export type Platform = keyof typeof platforms;
 export type Status = keyof typeof statuses;
+export type Priority = keyof typeof priorities;
+export type Sort = keyof typeof sorts;
 
 /** Sent when the player does not know the version. */
 export const UNKNOWN_VERSION = "unknown";
@@ -12,7 +16,7 @@ export const UNKNOWN_VERSION = "unknown";
 /** A field real visitors never see. Only programs that fill in everything write in it. */
 export const TRAP_FIELD = "leave_empty";
 
-export const LIMITS = { what: 4000, doing: 2000, version: 20, ship: 60, device: 100, email: 200, note: 4000 } as const;
+export const LIMITS = { what: 4000, doing: 2000, version: 20, ship: 60, device: 100, email: 200, note: 4000, notice: 200 } as const;
 export const MAX_SCREENSHOT_BYTES = 600_000;
 
 export type NewReport = {
@@ -37,6 +41,10 @@ export function isPlatform(value: unknown): value is Platform {
 
 export function isStatus(value: unknown): value is Status {
   return typeof value === "string" && Object.hasOwn(statuses, value);
+}
+
+export function isPriority(value: unknown): value is Priority {
+  return typeof value === "string" && Object.hasOwn(priorities, value);
 }
 
 /** Trims, uses one kind of line ending, and drops control characters, which the database refuses. */

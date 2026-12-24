@@ -30,25 +30,33 @@ test("reports are saved, found, changed and deleted with their screenshot", asyn
   assert.deepEqual(await ids({ search: "100%" }), [first]);
   assert.deepEqual(await ids({ search: "%" }), [first]);
   assert.deepEqual(await ids({ search: String(second) }), [second]);
-  assert.deepEqual(await ids({ before: second }), [first]);
+  assert.deepEqual(await ids({ sort: "oldest" }), [first, second]);
 
-  assert.equal(await reports.updateReport(first, "fixed", "Done in 0.5"), true);
+  assert.equal(await reports.updateReport(first, { status: "fixed", priority: "high", note: "Done in 0.5" }), true);
+  assert.deepEqual(await ids({ sort: "priority" }), [first, second]);
+  assert.equal(await reports.countUrgent(), 0);
   assert.equal((await reports.getReport(first))?.note, "Done in 0.5");
   assert.deepEqual(await reports.countByStatus(), { new: 1, working: 0, fixed: 1, "not-a-bug": 0 });
   assert.deepEqual(await reports.reportedVersions(), ["0.4", "0.1"]);
 
-  await reports.deleteReport(first);
+  assert.equal(await reports.changeReports([first, second, 999], { status: "working" }), 2);
+  assert.deepEqual((await reports.getReport(first))?.priority, "high");
+  assert.equal(await reports.countUrgent(), 1);
+  assert.deepEqual((await reports.bugsByVersion()).find((bug) => bug.version === "0.4"), { version: "0.4", platform: "android", open: 1, total: 1 });
+  assert.deepEqual((await reports.allReports({ platform: "windows" })).map((r) => r.id), [second]);
+
+  assert.equal(await reports.deleteReports([first]), 1);
   assert.equal(await reports.getReport(first), null);
   assert.equal(await reports.getScreenshot(first), null);
-  assert.equal(await reports.updateReport(first, "new", ""), false);
+  assert.equal(await reports.updateReport(first, { status: "new", priority: "low", note: "" }), false);
 });
 
 test("a long list comes in pages", async () => {
   for (let i = 0; i < reports.PAGE_SIZE + 5; i++) await reports.addReport({ ...base, version: "9.9" }, null);
   const page = await reports.listReports({ version: "9.9" });
-  assert.deepEqual([page.reports.length, page.more], [reports.PAGE_SIZE, true]);
-  const next = await reports.listReports({ version: "9.9", before: page.reports.at(-1)?.id });
-  assert.deepEqual([next.reports.length, next.more], [5, false]);
+  assert.deepEqual([page.reports.length, page.total], [reports.PAGE_SIZE, reports.PAGE_SIZE + 5]);
+  const next = await reports.listReports({ version: "9.9" }, 2);
+  assert.deepEqual([next.reports.length, next.total], [5, reports.PAGE_SIZE + 5]);
 });
 
 test("one visitor is stopped after 20 reports, others are not", async () => {

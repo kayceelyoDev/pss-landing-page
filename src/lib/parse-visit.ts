@@ -1,4 +1,4 @@
-import { isPlatform, type Platform } from "./parse-report.ts";
+import { isPlatform, platforms, type Platform } from "./parse-report.ts";
 
 /** Reads what a visitor's browser and the game send to be counted. */
 
@@ -60,8 +60,26 @@ export function parseFileName(value: unknown): GameFileName | null {
   return isPlatform(platform) && isVersion(version) && rest.length === 0 ? { platform, version } : null;
 }
 
+/** "windows 0.5" becomes "0.5 for Windows". */
+export function gameName(name: string): string {
+  const file = parseFileName(name);
+  return file ? `${file.version} for ${platforms[file.platform]}` : name;
+}
+
 export function parseGameStart(value: unknown): GameStart | null {
   if (typeof value !== "object" || value === null) return null;
   const { platform, version, first } = value as Record<string, unknown>;
   return isPlatform(platform) && isVersion(version) ? { platform, version, first: first === true } : null;
+}
+
+/** Two letters from Vercel, which knows the country of an internet address. Empty on your own PC. */
+export function countryOf(headers: Headers): string {
+  const code = headers.get("x-vercel-ip-country") ?? "";
+  return /^[A-Z]{2}$/.test(code) ? code : "";
+}
+
+const countries = new Intl.DisplayNames("en", { type: "region" });
+
+export function countryName(code: string): string {
+  return code ? (countries.of(code) ?? code) : "Not known";
 }

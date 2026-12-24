@@ -6,6 +6,7 @@ import { ships } from "@/content/ships";
 import fog from "@/images/fog.jpg";
 import { databaseReady } from "@/lib/database";
 import { getReleases } from "@/lib/releases";
+import { siteSettings } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ReportPage() {
-  const releases = await getReleases();
+  const [releases, { reportsOpen }] = await Promise.all([getReleases(), siteSettings()]);
 
   return (
     <>
@@ -28,10 +29,10 @@ export default async function ReportPage() {
       </div>
 
       <main id="main" className={`wrap ${styles.main}`}>
-        {databaseReady() ? (
+        {databaseReady() && reportsOpen ? (
           <ReportForm versions={releases.map((release) => release.version)} ships={ships.map((ship) => ship.name)} />
         ) : (
-          <p className={styles.closed}>Bug reports are not open yet. Come back in a few days.</p>
+          <p className={styles.closed}>Bug reports are closed for now. Come back in a few days.</p>
         )}
         <aside className={styles.tips}>
           <h2>What helps most</h2>

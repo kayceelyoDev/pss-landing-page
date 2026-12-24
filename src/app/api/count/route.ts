@@ -1,12 +1,14 @@
 import { countOnce, countsVisits, fileName } from "@/lib/numbers";
-import { deviceOf, isPage, isRobot, parseFileName, sourceOf } from "@/lib/parse-visit";
+import { countryOf, deviceOf, isPage, isRobot, parseFileName, sourceOf } from "@/lib/parse-visit";
 import { getReleases } from "@/lib/releases";
+import { siteSettings } from "@/lib/site-settings";
 
 /** The visitor's browser tells that a page was opened, or a download button was pressed. The answer is always empty. */
 export async function POST(request: Request): Promise<Response> {
   const { headers } = request;
   const agent = headers.get("user-agent") ?? "";
   if (!countsVisits() || isRobot(agent) || headers.get("sec-fetch-site") === "cross-site") return done();
+  if (!(await siteSettings()).countVisits) return done();
 
   try {
     const text = await request.text();
@@ -28,12 +30,6 @@ export async function POST(request: Request): Promise<Response> {
     if (!(error instanceof SyntaxError)) console.error("A visit could not be counted:", error);
   }
   return done();
-}
-
-/** Two letters from Vercel, which knows the country of an internet address. Empty on your own PC. */
-function countryOf(headers: Headers): string {
-  const code = headers.get("x-vercel-ip-country") ?? "";
-  return /^[A-Z]{2}$/.test(code) ? code : "";
 }
 
 function done(): Response {

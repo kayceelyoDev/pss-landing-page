@@ -7,7 +7,7 @@ import { query } from "./database.ts";
  */
 const REPORTS_PER_ADDRESS_PER_HOUR = 20;
 const REPORTS_PER_DAY = 200;
-const WRONG_PASSWORDS_PER_HOUR = 10;
+export const WRONG_PASSWORDS_PER_HOUR = 10;
 const GAMES_PER_ADDRESS_PER_HOUR = 100;
 
 /** A scrambled form of the visitor's internet address, so the address itself is never stored. */

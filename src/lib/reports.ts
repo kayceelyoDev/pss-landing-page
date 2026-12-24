@@ -1,12 +1,19 @@
 import { query } from "./database.ts";
-import { statuses, type NewReport, type Platform, type Status } from "./parse-report.ts";
+import { statuses, type NewReport, type Platform, type Priority, type Sort, type Status } from "./parse-report.ts";
 
 export type Report = NewReport & {
   id: number;
   createdAt: Date;
   status: Status;
+  priority: Priority;
   note: string;
   hasScreenshot: boolean;
+};
+
+const ORDER: Record<Sort, string> = {
+  newest: "id desc",
+  oldest: "id",
+  priority: "array_position(array['high', 'normal', 'low'], priority), id desc",
 };
 
 export type ReportFilter = {
@@ -14,13 +21,13 @@ export type ReportFilter = {
   platform?: Platform;
   version?: string;
   search?: string;
-  /** Only reports with a lower number, for the next page */
-  before?: number;
+  sort?: Sort;
 };
 
 export const PAGE_SIZE = 50;
+const LONGEST_EXPORT = 5000;
 
-const COLUMNS = `id, created_at as "createdAt", status, platform, version, what, doing, ship, device, email, note,
+const COLUMNS = `id, created_at as "createdAt", status, priority, platform, version, what, doing, ship, device, email, note,
   exists (select 1 from screenshots s where s.report_id = reports.id) as "hasScreenshot"`;
 
 /** Saves a report with its screenshot, both or neither, and gives its number. */
@@ -50,26 +57,36 @@ export async function addReport(report: NewReport, screenshot: Uint8Array | null
   return id;
 }
 
-/** Newest first. `more` tells if there are older ones after this page. */
-export async function listReports(filter: ReportFilter): Promise<{ reports: Report[]; more: boolean }> {
-  const rows = await query<Report>(
-    `select ${COLUMNS} from reports
-    where ($1::text is null or status = $1)
-      and ($2::text is null or platform = $2)
-      and ($3::text is null or version = $3)
-      and ($4::text is null or id::text = $4
-        or position(lower($4) in lower(concat_ws(' ', what, doing, ship, device, email, note))) > 0)
-      and ($5::integer is null or id < $5)
-    order by id desc limit ${PAGE_SIZE + 1}`,
-    [
-      filter.status ?? null,
-      filter.platform ?? null,
-      filter.version ?? null,
-      filter.search || null,
-      filter.before ?? null,
-    ],
+const MATCHES = `($1::text is null or status = $1)
+  and ($2::text is null or platform = $2)
+  and ($3::text is null or version = $3)
+  and ($4::text is null or id::text = $4
+    or position(lower($4) in lower(concat_ws(' ', what, doing, ship, device, email, note))) > 0)`;
+
+function filterValues({ status, platform, version, search }: ReportFilter): unknown[] {
+  return [status ?? null, platform ?? null, version ?? null, search || null];
+}
+
+/** One page of reports, and how many match on all pages. Pages start at 1. */
+export async function listReports(filter: ReportFilter, page = 1): Promise<{ reports: Report[]; total: number }> {
+  const values = filterValues(filter);
+  const [reports, count] = await Promise.all([
+    query<Report>(
+      `select ${COLUMNS} from reports where ${MATCHES} order by ${ORDER[filter.sort ?? "newest"]}
+      limit ${PAGE_SIZE} offset ($5::integer - 1) * ${PAGE_SIZE}`,
+      [...values, page],
+    ),
+    query<{ total: number }>(`select count(*)::integer as total from reports where ${MATCHES}`, values),
+  ]);
+  return { reports, total: count[0]?.total ?? 0 };
+}
+
+/** Every matching report, for a file. */
+export async function allReports(filter: ReportFilter): Promise<Report[]> {
+  return query<Report>(
+    `select ${COLUMNS} from reports where ${MATCHES} order by ${ORDER[filter.sort ?? "newest"]} limit ${LONGEST_EXPORT}`,
+    filterValues(filter),
   );
-  return { reports: rows.slice(0, PAGE_SIZE), more: rows.length > PAGE_SIZE };
 }
 
 export async function getReport(id: number): Promise<Report | null> {
@@ -86,13 +103,27 @@ export async function getScreenshot(id: number): Promise<Buffer<ArrayBuffer> | n
 }
 
 /** False if the report no longer exists. */
-export async function updateReport(id: number, status: Status, note: string): Promise<boolean> {
-  const rows = await query("update reports set status = $2, note = $3 where id = $1 returning id", [id, status, note]);
+export async function updateReport(id: number, change: { status: Status; priority: Priority; note: string }): Promise<boolean> {
+  const rows = await query("update reports set status = $2, priority = $3, note = $4 where id = $1 returning id", [
+    id,
+    change.status,
+    change.priority,
+    change.note,
+  ]);
   return rows.length > 0;
 }
 
-export async function deleteReport(id: number): Promise<void> {
-  await query("delete from reports where id = $1", [id]);
+/** Changes many reports at once and tells how many. */
+export async function changeReports(ids: number[], change: { status?: Status; priority?: Priority }): Promise<number> {
+  const rows = await query(
+    "update reports set status = coalesce($2, status), priority = coalesce($3, priority) where id = any($1::integer[]) returning id",
+    [ids, change.status ?? null, change.priority ?? null],
+  );
+  return rows.length;
+}
+
+export async function deleteReports(ids: number[]): Promise<number> {
+  return (await query("delete from reports where id = any($1::integer[]) returning id", [ids])).length;
 }
 
 export async function countByStatus(): Promise<Record<Status, number>> {
@@ -107,4 +138,21 @@ export async function countByStatus(): Promise<Record<Status, number>> {
 export async function reportedVersions(): Promise<string[]> {
   const rows = await query<{ version: string }>("select distinct version from reports order by version desc");
   return rows.map((row) => row.version);
+}
+
+export type BugCount = { version: string; platform: Platform; open: number; total: number };
+
+/** Open means new, or being worked on. */
+export async function bugsByVersion(): Promise<BugCount[]> {
+  return query<BugCount>(
+    `select version, platform, count(*) filter (where status in ('new', 'working'))::integer as open, count(*)::integer as total
+    from reports group by version, platform`,
+  );
+}
+
+export async function countUrgent(): Promise<number> {
+  const rows = await query<{ count: number }>(
+    "select count(*)::integer as count from reports where priority = 'high' and status in ('new', 'working')",
+  );
+  return rows[0]?.count ?? 0;
 }
