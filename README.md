@@ -1,0 +1,135 @@
+# PSS website
+
+The website for Philippines Ship Simulator: a home page, a Versions page with the Windows and Android
+downloads, a Report a bug page for players, and a private admin page with the reports and the numbers.
+Next.js and TypeScript. It is separate from the game project, so Godot never imports these files.
+
+## Run it on your PC
+
+```powershell
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the site while you change it |
+| `npm run build` | Builds the finished site and checks the types |
+| `npm test` | Tests how releases are read, and how bug reports are checked, saved and protected |
+
+## Put out a new version of the game
+
+The game files live on GitHub Releases. The website reads them, so you never edit code for a new version.
+
+1. On GitHub, open the releases repository, then **Releases**, then **Draft a new release**.
+2. Make a tag such as `v0.5`. The site shows it as "Version 0.5".
+3. Write what changed, using these headings. Leave out a heading you do not need.
+
+   ```markdown
+   ## New
+   - Night market at Tagbilaran
+
+   ## Better
+   - Ropes tighten more smoothly
+
+   ## Fixed
+   - The anchor no longer slips in Cebu
+   ```
+
+4. Drop in the files. The ending decides the button: `.apk` is Android, `.zip` is Windows. Each file must be under 2 GB.
+5. Tick **Set as a pre-release** if it is a test build. The site then says "Test build".
+6. Press **Publish release**.
+
+The site checks GitHub again after 5 minutes. The first visitor after that starts the update, and the next one sees it.
+Drafts are never shown. Other headings, such as "Known problems", stay on GitHub only.
+
+The newest version is the one published last. If GitHub is down, visitors keep seeing the last good page.
+
+## Read the bug reports
+
+Players write on `/report`. You read the reports on `/admin`, on a computer or a phone.
+
+- **Password:** on your PC it is in the file `.env.local`. You can change it to any password of at least 12 letters.
+  A new password logs out every device. Without a password, the admin page stays closed.
+- **Status:** a report starts as New. Set it to Working on it, Fixed or Not a bug. Your note is private.
+- **Where reports are kept:** on your PC in the folder `.data`, online in the Neon database. The two are separate.
+  Only one program can use `.data` at a time. If the website runs twice on your PC, reports work only in the first one.
+- **Limits against spam:** 20 reports an hour from one internet address, 200 a day in all, and 10 wrong passwords an hour.
+  They are at the top of `src/lib/limits.ts`.
+
+There is no message when a new report comes in. Open the admin page to see them.
+
+## See how many people download and play
+
+Open **Numbers** on the admin page.
+
+| Number | What it means |
+|---|---|
+| Games opened for the first time | The real downloads: the game was downloaded, installed and started. The game itself tells this. |
+| Download clicks | Somebody pressed a download button, once a day for each person and file |
+| GitHub downloads | GitHub's own count of the files it handed out. GitHub does not say if stopped downloads are left out. |
+| Website visitors | Each person counts once a day. Phones that share one internet address and look the same count as one. |
+| Players | How many games were opened that day, each one once |
+
+**Connect the game.** Until you do this, the game sends nothing.
+
+1. When the site is online, open `scripts/net/play_count.gd` in the PC project and in the Android project.
+2. Put the address between the quotes of `WEBSITE`, without a slash at the end: `const WEBSITE := "https://yoursite.vercel.app"`.
+3. For every new version, set the same number as the GitHub tag in both projects: Project Settings, Application, Config, Version.
+4. Export and release as usual.
+
+Games that are already on somebody's phone or PC from before this do not count. Playing from Godot does not count either,
+but your own exported game does.
+
+**What is stored:** only totals for each day. There are no cookies, names or internet addresses. Players can turn off the
+game's part in its settings, under "Count me as a player".
+
+**If the free database runs out of hours:** Neon's free plan has a monthly limit, and every visit wakes the database up.
+A site with visitors all day long can reach it, and then bug reports fail too. Set `COUNT_VISITS` to `off` in Vercel to stop
+counting website visits only; the game and the bug reports go on.
+
+## Put the site online
+
+1. Make a **public** GitHub repository for the game files, for example `pss-releases`. It can be empty apart from a readme.
+2. Put this folder in its own GitHub repository.
+3. On Vercel, choose **Add New Project** and pick that repository. The standard settings are right.
+4. Under **Environment Variables**, add `GITHUB_RELEASES_REPO` with the name of the first repository, such as `yourname/pss-releases`.
+5. In the same place, add `ADMIN_PASSWORD` with a new password of at least 12 letters. Do not reuse the one from your PC.
+6. Press **Deploy**.
+7. In the Vercel project, open **Storage** and add a free **Neon** database. Vercel fills in `DATABASE_URL` by itself.
+   The website makes its own tables.
+8. Deploy again. Do this after every change to a setting.
+
+Until step 4 is done, the site shows the versions in `src/content/releases.ts` and says "coming soon".
+Until step 7 is done, the Report a bug page says that reports are not open yet.
+
+## Before the first public release
+
+- Sign the APK with a real key. The present one has a test key, and players would have to uninstall the game when you change it.
+- Export Windows again. The build from 22 December is older than the new screens. Zip `PSS.exe` and `PSS.pck` together.
+- Keep the line "made with elevenlabs.io" in the footer, and put it in the game's credits too. The free ElevenLabs plan asks for it, and does not allow earning money with the game.
+
+## What moves
+
+The scenes play short silent loops from the game over the same still pictures. They download only when they come on
+the screen. If a visitor asks their system for less motion, or has data saving on, the still pictures stay.
+Everyone can also stop the movement with the button at the bottom of the page.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `src/content/scenes.ts` | The words and readings of the four night scenes |
+| `src/content/ships.ts` | The seven ships |
+| `src/content/releases.ts` | Versions shown before GitHub is connected |
+| `src/images/` | Pictures from the game |
+| `src/fonts/` | Hanken Grotesk, the same font as the game (SIL Open Font License) |
+| `public/episode-1.mp4` | The film |
+| `public/scenes/` | The silent moving pictures behind the scenes, one size for computers and one for phones |
+| `scripts/make-loops.py` | Makes those moving pictures again from the film clips in the game project |
+| `src/lib/` | Reading GitHub Releases, saving bug reports, the admin login |
+| `src/app/admin/` | The private admin page: bug reports and numbers |
+| `src/app/api/game/` | Where the game tells that it was opened |
+| `src/components/`, `src/app/` | The parts and the pages |

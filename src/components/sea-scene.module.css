@@ -1,0 +1,92 @@
+.scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(620px, 56vw, 860px);
+  overflow: hidden;
+  background: var(--night);
+  color: #fff;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+}
+
+.picture img {
+  object-fit: cover;
+}
+
+.picture img,
+.picture video {
+  object-position: var(--focus);
+}
+
+/* The shade is on the side of the words and leaves the rest of the picture alone. */
+.picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(8 16 30 / 0.86), rgb(8 16 30 / 0.62) 38%, transparent 72%);
+}
+
+.scene[data-side="right"] .picture::after {
+  background: linear-gradient(270deg, rgb(8 16 30 / 0.86), rgb(8 16 30 / 0.62) 38%, transparent 72%);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  padding-block: 80px clamp(40px, 5vw, 80px);
+}
+
+.scene[data-side="right"] .inner {
+  justify-content: flex-end;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: 520px;
+}
+
+.words > p {
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+/* Phones: the picture on top, melting into the dark, and the words below it. */
+@media (max-width: 760px) {
+  .scene {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .picture {
+    position: relative;
+    height: 340px;
+  }
+
+  .picture img,
+  .picture video {
+    object-position: var(--phone-focus);
+  }
+
+  .picture::after,
+  .scene[data-side="right"] .picture::after {
+    background: linear-gradient(0deg, var(--night), rgb(10 20 32 / 0.5) 22%, transparent 50%);
+  }
+
+  .inner {
+    padding-block: 0 56px;
+    margin-top: -36px;
+  }
+
+  .words {
+    gap: 18px;
+    width: 100%;
+  }
+}

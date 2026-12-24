@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { ReportForm } from "@/components/report-form";
+import { SiteHeader } from "@/components/site-header";
+import { ships } from "@/content/ships";
+import fog from "@/images/fog.jpg";
+import { databaseReady } from "@/lib/database";
+import { getReleases } from "@/lib/releases";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  title: "Report a bug",
+  description: "Tell the maker of Philippines Ship Simulator what went wrong in the game.",
+};
+
+export default async function ReportPage() {
+  const releases = await getReleases();
+
+  return (
+    <>
+      <div className={styles.top}>
+        <Image src={fog} alt="" fill preload quality={85} sizes="100vw" placeholder="blur" className={styles.picture} />
+        <SiteHeader />
+        <div className={`wrap ${styles.topWords}`}>
+          <h1>Report a bug</h1>
+          <p>Tell me what went wrong, and I can fix it in a later version.</p>
+        </div>
+      </div>
+
+      <main id="main" className={`wrap ${styles.main}`}>
+        {databaseReady() ? (
+          <ReportForm versions={releases.map((release) => release.version)} ships={ships.map((ship) => ship.name)} />
+        ) : (
+          <p className={styles.closed}>Bug reports are not open yet. Come back in a few days.</p>
+        )}
+        <aside className={styles.tips}>
+          <h2>What helps most</h2>
+          <ul>
+            <li>One bug in each report.</li>
+            <li>What you pressed just before it happened.</li>
+            <li>Whether it happens every time or only sometimes.</li>
+            <li>A screenshot, if the problem can be seen.</li>
+          </ul>
+          <p>Only the maker of the game can read your report.</p>
+        </aside>
+      </main>
+    </>
+  );
+}

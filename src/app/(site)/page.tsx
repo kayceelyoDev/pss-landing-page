@@ -1,0 +1,100 @@
+import Image from "next/image";
+import Link from "next/link";
+import { DownloadButtons } from "@/components/download-buttons";
+import { FilmPlayer } from "@/components/film-player";
+import { NoteList } from "@/components/release-notes";
+import { Passage } from "@/components/passage";
+import { SceneFilm } from "@/components/scene-film";
+import { SeaScene } from "@/components/sea-scene";
+import { ShipList } from "@/components/ship-list";
+import { SiteHeader } from "@/components/site-header";
+import { Waves } from "@/components/waves";
+import { departure, scenes } from "@/content/scenes";
+import sunset from "@/images/sunset.jpg";
+import { formatDate, type Release } from "@/lib/parse-release";
+import { getReleases } from "@/lib/releases";
+import styles from "./page.module.css";
+
+export default async function HomePage() {
+  const [latest, previous] = await getReleases();
+  const ready = Boolean(latest.windows || latest.android);
+
+  return (
+    <>
+      <Passage />
+      <div className={styles.hero}>
+        <div className={styles.heroPicture}>
+          <Image
+            src={sunset}
+            alt="A ferry sailing towards the Cebu-Cordova bridge at sunset"
+            fill
+            preload
+            quality={85}
+            sizes="(max-width: 760px) 260vw, 150vw"
+            placeholder="blur"
+          />
+          <SceneFilm name="sunset" />
+        </div>
+        <SiteHeader />
+        <div className={`wrap ${styles.heroWords}`}>
+          <div className={styles.pitch}>
+            <h1>Leave Cebu at sunset</h1>
+            <p>
+              Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for Windows
+              and Android.
+            </p>
+          </div>
+          <DownloadButtons release={latest} look="glass" short />
+        </div>
+      </div>
+
+      <main id="main">
+        {scenes.map((scene, i) => (
+          <SeaScene key={scene.id} scene={scene} before={scenes[i - 1]?.readings ?? departure} />
+        ))}
+        <Waves />
+
+        <section id="ships" className={`wrap ${styles.section}`}>
+          <h2>Seven ships to take out</h2>
+          <ShipList />
+        </section>
+
+        <section id="film" className={`wrap ${styles.section}`} aria-label="Film">
+          <FilmPlayer />
+        </section>
+
+        <section id="download" className={`wrap ${styles.section} ${styles.download}`}>
+          <div>
+            <h2>{ready ? `Download version ${latest.version}` : `Version ${latest.version} is coming soon`}</h2>
+            <p className={styles.facts}>
+              {formatDate(latest.date)}.{latest.testBuild && " Test build."} Android needs a 64-bit phone and is tested
+              with 6&nbsp;GB of memory. The PC version is made on an RTX&nbsp;3050 laptop with 8&nbsp;GB.
+            </p>
+            <DownloadButtons release={latest} look="solid" />
+            <Link href="/versions#install" className="text-link">
+              How to install
+            </Link>
+          </div>
+          <div>
+            <Changes release={latest} />
+            {previous && <Changes release={previous} />}
+            <Link href="/versions" className="text-link">
+              See all versions
+            </Link>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}
+
+function Changes({ release }: { release: Release }) {
+  const items = [...release.added, ...release.improved, ...release.fixed].slice(0, 5);
+  if (items.length === 0) return null;
+  return (
+    <div className={styles.changes}>
+      <h3>New in {release.version}</h3>
+      <NoteList items={items} />
+    </div>
+  );
+}

@@ -1,0 +1,143 @@
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(460px, 38vw, 560px);
+  overflow: hidden;
+  background: #11142a;
+  color: #fff;
+}
+
+.picture {
+  object-fit: cover;
+  object-position: 50% 40%;
+  /* Zoomed from the left edge, so the ship sits clear of the title. */
+  transform: scale(1.4);
+  transform-origin: 0 45%;
+}
+
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(12 14 30 / 0.85), rgb(12 14 30 / 0.45) 50%, transparent 85%);
+}
+
+.topWords {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 56px;
+  padding-block: 72px clamp(32px, 4vw, 56px);
+}
+
+.topWords h1 {
+  font-size: clamp(46px, 6.8vw, 96px);
+}
+
+.topWords p {
+  margin-top: 16px;
+  font-size: 20px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section);
+  padding-block: var(--section);
+}
+
+.install {
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: var(--round-large);
+  background: #fff;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 36px 72px;
+  margin-top: 32px;
+}
+
+.columns ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 52ch;
+  margin-top: 14px;
+  padding-left: 22px;
+}
+
+.problem {
+  margin-top: 32px;
+}
+
+.problem a {
+  font-weight: 650;
+  text-underline-offset: 5px;
+}
+
+.older {
+  margin-top: 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.older li[id] {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px 64px;
+  padding-block: 32px;
+  border-top: 2px solid #b4c5d6;
+}
+
+.number {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.olderNotes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.checksums {
+  margin-top: 36px;
+}
+
+.checksums summary {
+  width: fit-content;
+  padding-block: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.checksums dl > div {
+  margin-top: 12px;
+}
+
+.checksums dt {
+  font-weight: 600;
+}
+
+.checksums dd {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .older li[id] {
+    grid-template-columns: 1fr;
+  }
+
+  .topWords > :last-child {
+    width: 100%;
+  }
+}

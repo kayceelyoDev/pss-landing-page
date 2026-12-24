@@ -1,0 +1,43 @@
+.waves {
+  position: relative;
+  height: 64px;
+  margin-top: -64px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Each layer is one wave wider than the screen and slides by exactly one wave. */
+.waves div {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background-repeat: repeat-x;
+  animation: drift linear infinite;
+}
+
+.waves div:nth-child(1) {
+  width: calc(100% + 520px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='64' viewBox='0 0 520 64' preserveAspectRatio='none'%3E%3Cpath d='M0 26C95 4 165 4 260 26S425 48 520 26V64H0Z' fill='%238db4d6' fill-opacity='0.55'/%3E%3C/svg%3E");
+  animation-duration: 15s;
+  --wave: -520px;
+}
+
+.waves div:nth-child(2) {
+  width: calc(100% + 420px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='64' viewBox='0 0 420 64' preserveAspectRatio='none'%3E%3Cpath d='M0 36C76 18 134 18 210 36S344 54 420 36V64H0Z' fill='%23b9d0e4' fill-opacity='0.8'/%3E%3C/svg%3E");
+  animation-duration: 10s;
+  animation-direction: reverse;
+  --wave: -420px;
+}
+
+.waves div:nth-child(3) {
+  width: calc(100% + 340px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='64' viewBox='0 0 340 64' preserveAspectRatio='none'%3E%3Cpath d='M0 50C62 38 108 38 170 50S278 62 340 50V64H0Z' fill='%23e6edf4'/%3E%3C/svg%3E");
+  animation-duration: 8s;
+  --wave: -340px;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(var(--wave));
+  }
+}

@@ -1,0 +1,136 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(720px, 62vw, 960px);
+  overflow: hidden;
+  background: #11142a;
+  color: #fff;
+}
+
+.heroPicture {
+  position: absolute;
+  inset: 0;
+}
+
+.heroPicture img {
+  object-fit: cover;
+}
+
+.heroPicture img,
+.heroPicture video {
+  object-position: 6% 50%;
+}
+
+.heroPicture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(12 14 30 / 0.78), rgb(12 14 30 / 0.35) 45%, transparent 62%);
+}
+
+.heroWords {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 56px;
+  padding-block: 40px clamp(32px, 4vw, 60px);
+}
+
+.pitch {
+  flex: 1 1 480px;
+}
+
+.pitch h1 {
+  max-width: 12ch;
+  font-size: clamp(46px, 6.8vw, 100px);
+}
+
+.pitch p {
+  max-width: 44ch;
+  margin-top: 20px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* The opening words come up once, one after the other. */
+.pitch h1,
+.pitch p,
+.heroWords > :last-child {
+  animation: come-up 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.pitch p {
+  animation-delay: 0.12s;
+}
+
+.heroWords > :last-child {
+  animation-delay: 0.24s;
+}
+
+@keyframes come-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.section {
+  padding-top: var(--section);
+}
+
+.download {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 48px 72px;
+  padding-bottom: var(--section);
+}
+
+.facts {
+  max-width: 46ch;
+  margin: 18px 0 28px;
+}
+
+.download :global(.text-link) {
+  margin-top: 16px;
+}
+
+.changes + .changes {
+  margin-top: 32px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 0;
+  }
+
+  /* The ship stays in clear view above the words. */
+  .heroPicture {
+    bottom: auto;
+    height: 470px;
+  }
+
+  .heroPicture img,
+  .heroPicture video {
+    object-position: 46.5% 50%;
+  }
+
+  .heroPicture::after {
+    background: linear-gradient(0deg, #11142a, rgb(17 20 42 / 0.4) 20%, transparent 42%);
+  }
+
+  .heroWords {
+    padding-block: 320px 40px;
+  }
+
+  .pitch {
+    flex-basis: 100%;
+  }
+
+  .heroWords > :last-child {
+    width: 100%;
+  }
+}

@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { formatBytes, formatDate, parseNotes, toReleases, type GitHubRelease } from "./parse-release.ts";
+
+const base: GitHubRelease = {
+  tag_name: "v0.5",
+  draft: false,
+  prerelease: false,
+  published_at: "2027-01-10T20:00:00Z",
+  body: "",
+  assets: [],
+};
+
+test("notes are sorted under their headings, as plain text", () => {
+  const notes = parseNotes(
+    "Hello\r\n## New\r\n- **Night** mode\r\n* [Map](https://x.y) of `Leyte`\r\n### Fixed:\r\n- Anchor\n## Known problems\n- Hidden\n## Better\n- Ropes",
+  );
+  assert.deepEqual(notes, { added: ["Night mode", "Map of Leyte"], improved: ["Ropes"], fixed: ["Anchor"] });
+});
+
+test("empty notes and items without a heading work", () => {
+  assert.deepEqual(parseNotes(null), { added: [], improved: [], fixed: [] });
+  assert.deepEqual(parseNotes("- One").added, ["One"]);
+});
+
+test("files are matched to their platform", () => {
+  const [r] = toReleases([
+    {
+      ...base,
+      assets: [
+        { name: "notes.txt", size: 1, browser_download_url: "t" },
+        { name: "PSS.APK", size: 597086337, browser_download_url: "a", digest: "sha256:abc", download_count: 7 },
+        { name: "PSS-setup.exe", size: 5, browser_download_url: "e" },
+        { name: "PSS-windows.zip", size: 1251578728, browser_download_url: "w" },
+      ],
+    },
+  ]);
+  assert.equal(r?.version, "0.5");
+  assert.deepEqual(r?.android, { url: "a", name: "PSS.APK", bytes: 597086337, sha256: "abc", downloads: 7 });
+  assert.equal(r?.windows?.url, "w");
+});
+
+test("a file that is still uploading is not offered", () => {
+  const [r] = toReleases([
+    { ...base, assets: [{ name: "a.apk", size: 1, browser_download_url: "a", state: "starter" }] },
+  ]);
+  assert.equal(r?.android, null);
+});
+
+test("drafts are hidden and the newest comes first", () => {
+  const list = toReleases([
+    { ...base, tag_name: "0.4", published_at: "2026-12-23T00:00:00Z", prerelease: true },
+    { ...base, tag_name: "0.6", draft: true, published_at: null },
+    base,
+  ]);
+  assert.deepEqual(list.map((r) => [r.version, r.testBuild]), [["0.5", false], ["0.4", true]]);
+});
+
+test("sizes and Philippine dates", () => {
+  assert.equal(formatBytes(597086337), "597 MB");
+  assert.equal(formatBytes(1251578728), "1.25 GB");
+  assert.equal(formatDate("2027-01-10T20:00:00Z"), "11 January 2027");
+});

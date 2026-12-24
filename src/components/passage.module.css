@@ -1,0 +1,61 @@
+/* Only where the browser can tie movement to scrolling. Elsewhere the page is simply without it. */
+.passage {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .passage {
+    --length: 128px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    display: block;
+    width: var(--length);
+    pointer-events: none;
+    animation: passage linear both;
+    animation-timeline: scroll(root);
+  }
+
+  .passage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 3px;
+  }
+
+  /* The wake she leaves behind, along the edge of the screen. */
+  .wake {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 5px;
+    background: #8db4d6;
+  }
+
+  @media (max-width: 760px) {
+    .passage {
+      --length: 92px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not([data-motion="on"])) .passage {
+      display: none;
+    }
+  }
+
+  :global(html[data-motion="off"]) .passage {
+    display: none;
+  }
+}
+
+@keyframes passage {
+  from {
+    transform: translateX(calc(-1 * var(--length)));
+  }
+  to {
+    transform: translateX(calc(100vw - var(--length)));
+  }
+}

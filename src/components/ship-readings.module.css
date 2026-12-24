@@ -1,0 +1,44 @@
+.readings {
+  display: flex;
+  gap: 38px;
+  padding: 16px 26px;
+}
+
+.readings dt {
+  color: var(--glass-label);
+  font-size: 15px;
+}
+
+.readings dd {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readings dd {
+  display: grid;
+}
+
+.readings dd > span {
+  grid-area: 1 / 1;
+}
+
+.readings .keepWidth {
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .readings {
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 14px 18px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .readings dd {
+    font-size: 20px;
+  }
+}

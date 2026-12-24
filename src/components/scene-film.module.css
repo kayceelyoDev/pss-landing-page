@@ -1,0 +1,33 @@
+.film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.film[data-shown="true"] {
+  opacity: 1;
+}
+
+/* Lightning: the still under this film was taken in a flash, so letting it through for a moment lights the sky. */
+.film[data-scene="storm"][data-shown="true"] {
+  animation: lightning 13s 3s infinite;
+}
+
+@keyframes lightning {
+  0%,
+  1.2%,
+  6%,
+  100% {
+    opacity: 1;
+  }
+  0.5% {
+    opacity: 0.1;
+  }
+  2.4% {
+    opacity: 0.35;
+  }
+}
