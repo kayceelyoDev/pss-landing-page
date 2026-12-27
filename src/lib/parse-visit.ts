@@ -2,7 +2,14 @@ import { isPlatform, platforms, type Platform } from "./parse-report.ts";
 
 /** Reads what a visitor's browser and the game send to be counted. */
 
-export const pages = { "/": "Home", "/download": "Download", "/versions": "Versions", "/report": "Report a bug", "/donate": "Donate" } as const;
+export const pages = {
+  "/": "Home",
+  "/download": "Download",
+  "/versions": "Versions",
+  "/report": "Report a bug",
+  "/donate": "Donate",
+  "/terms": "Terms and conditions",
+} as const;
 
 /** Set in the browser that opened the admin page, so your own visits are not counted. */
 export const MINE_KEY = "pss-mine";

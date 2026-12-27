@@ -162,6 +162,8 @@ Everyone can also stop the movement with the button at the bottom of the page.
 | `src/content/scenes.ts` | The words and readings of the four night scenes |
 | `src/content/ships.ts` | The seven ships |
 | `src/content/install.ts` | What the game needs and how to install it |
+| `src/app/(site)/terms/page.tsx` | The terms and conditions, with the privacy part. Change the date in it when you change the words. |
+| `src/content/godot-license.ts` | The license of the game engine, shown at the end of the terms |
 | `src/content/releases.ts` | Versions shown before GitHub is connected |
 | `src/images/` | Pictures from the game |
 | `src/fonts/` | Hanken Grotesk, the same font as the game (SIL Open Font License) |

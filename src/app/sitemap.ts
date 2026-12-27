@@ -6,7 +6,7 @@ import { openDonations } from "@/lib/site-settings";
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/download", "/versions", "/report"];
+  const pages = ["", "/download", "/versions", "/report", "/terms"];
   if (await openDonations()) pages.push("/donate");
   return pages.map((page) => ({ url: siteUrl + page }));
 }

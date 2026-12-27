@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { DownloadLink, OlderDownloads } from "@/components/download-buttons";
+import { DownloadLink, OlderDownloads, TermsNotice } from "@/components/download-buttons";
 import { ReleaseNotes } from "@/components/release-notes";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
@@ -46,6 +46,7 @@ export default async function VersionsPage() {
         {older.length > 0 && (
           <section>
             <h2>Older versions</h2>
+            <TermsNotice />
             <ul className={styles.older}>
               {older.map((release) => (
                 <li key={release.version} id={`v${release.version}`}>

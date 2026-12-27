@@ -51,6 +51,10 @@
   padding-block: var(--section);
 }
 
+.main h2 + p {
+  margin-top: 16px;
+}
+
 .problem {
   display: flex;
   flex-wrap: wrap;

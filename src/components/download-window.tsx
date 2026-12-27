@@ -60,6 +60,13 @@ export function DownloadWindow({ donate }: { /** Donations are open */ donate: b
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+              <p>
+                By downloading, you agree to the{" "}
+                <Link href="/terms" onClick={close}>
+                  terms and conditions
+                </Link>
+                .
+              </p>
             </>
           ) : (
             <>

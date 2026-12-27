@@ -64,6 +64,15 @@ function DownloadButton({ platform, release }: { platform: Platform; release: Re
   );
 }
 
+/** Stands beside every place where a file can be downloaded, so nobody downloads without a way to read the terms. */
+export function TermsNotice() {
+  return (
+    <p className={styles.terms}>
+      By downloading, you agree to the <Link href="/terms">terms and conditions</Link>.
+    </p>
+  );
+}
+
 /** Goes to the download page. "glass" sits on a picture, "solid" on a light page. */
 export function DownloadLink({ release, look }: { release: Release; look: "glass" | "solid" }) {
   const ready = [release.windows && "Windows", release.android && "Android"].filter(Boolean).join(" and ");

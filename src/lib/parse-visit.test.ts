@@ -28,6 +28,7 @@ test("no source, a strange one, or the website itself count as direct", () => {
 
 test("only real pages and files are read", () => {
   assert.equal(isPage("/versions"), true);
+  assert.equal(isPage("/terms"), true);
   assert.equal(isPage("constructor"), false);
   assert.deepEqual(parseFileName("windows 0.5"), { platform: "windows", version: "0.5" });
   for (const bad of ["windows", "mac 0.5", "windows 0.5 x", "windows <b>", null]) assert.equal(parseFileName(bad), null);

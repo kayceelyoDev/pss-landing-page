@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { DownloadButtons } from "@/components/download-buttons";
+import { DownloadButtons, TermsNotice } from "@/components/download-buttons";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
 import { install } from "@/content/install";
@@ -34,7 +34,10 @@ export default async function DownloadPage() {
               Free. Version {latest.version}, {formatDate(latest.date)}.{latest.testBuild && " Test build."}
             </p>
           </div>
-          <DownloadButtons release={latest} />
+          <div className={styles.get}>
+            <DownloadButtons release={latest} />
+            <TermsNotice />
+          </div>
         </div>
       </div>
 

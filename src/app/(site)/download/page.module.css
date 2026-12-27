@@ -41,6 +41,11 @@
   font-size: 20px;
 }
 
+.topWords .get p {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
 .main {
   padding-block: clamp(40px, 6vw, 88px) var(--section);
 }

@@ -14,7 +14,8 @@ export async function SiteFooter() {
           This website counts visits without cookies or names. The game only tells it that it was opened, its version, and
           Windows or Android. You can turn that off in the game&apos;s settings.
           <br />
-          <Link href="/report">Report a bug</Link>
+          <Link href="/terms">Terms and conditions</Link>, <Link href="/terms#privacy">privacy</Link>,{" "}
+          <Link href="/report">report a bug</Link>
           {donate && (
             <>
               {" or "}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ReportForm } from "@/components/report-form";
 import { SiteHeader } from "@/components/site-header";
 import { ships } from "@/content/ships";
@@ -42,7 +43,9 @@ export default async function ReportPage() {
             <li>Whether it happens every time or only sometimes.</li>
             <li>A screenshot, if the problem can be seen.</li>
           </ul>
-          <p>Only the maker of the game can read your report.</p>
+          <p>
+            Only the maker of the game can read your report. <Link href="/terms#privacy">What happens with your data</Link>
+          </p>
         </aside>
       </main>
     </>
