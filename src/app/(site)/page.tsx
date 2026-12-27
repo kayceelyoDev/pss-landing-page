@@ -79,6 +79,9 @@ export default async function HomePage() {
               <Link href="/download#install" className="text-link">
                 How to install
               </Link>
+              <Link href="/download#specs" className="text-link">
+                What your PC needs
+              </Link>
             </div>
           </div>
           <div>

@@ -5,6 +5,7 @@ import { DownloadButtons, TermsNotice } from "@/components/download-buttons";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
 import { install } from "@/content/install";
+import { always, specs, tested } from "@/content/specs";
 import bridge from "@/images/bridge.jpg";
 import { formatDate } from "@/lib/parse-release";
 import { platforms, type Platform } from "@/lib/parse-report";
@@ -54,6 +55,11 @@ export default async function DownloadPage() {
                     {install[platform].needs.map((need) => (
                       <li key={need}>{need}</li>
                     ))}
+                    {platform === "windows" && (
+                      <li>
+                        <a href="#specs">What your PC needs for each graphics setting</a>
+                      </li>
+                    )}
                   </ul>
                   <h3>How to install</h3>
                   <ol>
@@ -66,6 +72,70 @@ export default async function DownloadPage() {
             </section>
           ))}
         </div>
+
+        <section id="specs" className={styles.specs} aria-labelledby="specs-title">
+          <h2 id="specs-title">What your PC needs</h2>
+          <p>
+            The game has four graphics settings. Find the parts closest to yours, at a screen size of 1920 × 1080. You can change
+            the setting in the game under Settings, Graphics.
+          </p>
+          {/* The roles keep it a table for screen readers, because on a phone the style turns the rows into blocks. */}
+          <table role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                {["Setting", "Processor", "Graphics card", "Speed"].map((head) => (
+                  <th key={head} role="columnheader" scope="col">
+                    {head}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {specs.map((spec) => (
+                <tr key={spec.preset} role="row">
+                  <th role="rowheader" scope="row">
+                    <span className={styles.preset}>{spec.preset}</span> {spec.note}
+                    <span className={styles.looks}>{spec.looks}</span>
+                  </th>
+                  <td role="cell" data-head="Processor">
+                    {spec.processor}
+                  </td>
+                  <td role="cell" data-head="Graphics card">
+                    {spec.graphics}
+                  </td>
+                  <td role="cell" data-head="Speed">
+                    {spec.speed}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className={styles.under}>
+            <div>
+              <h3>For every setting</h3>
+              <dl>
+                {always.map(([what, need]) => (
+                  <div key={what}>
+                    <dt>{what}</dt>
+                    <dd>{need}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div>
+              <h3>How sure is this?</h3>
+              <p>
+                The game was measured on {tested.pc}. In the busy port of Cebu it ran at {tested.speeds}. The other parts are
+                estimates. If the game runs differently on your PC, <Link href="/report">tell me</Link>.
+              </p>
+              <p>
+                Press F9 in the game to see your fps. A lower setting helps most when the graphics card is slow, and less when the
+                processor is slow.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <div className={styles.more}>
           <p>There is no version for iPhone, iPad or Mac.</p>

@@ -166,6 +166,7 @@ Everyone can also stop the movement with the button at the bottom of the page.
 | `src/content/scenes.ts` | The words and readings of the four night scenes |
 | `src/content/ships.ts` | The seven ships |
 | `src/content/install.ts` | What the game needs and how to install it |
+| `src/content/specs.ts` | What a PC needs for each graphics setting. Change it when the settings in the game change. |
 | `src/app/(site)/terms/page.tsx` | The terms and conditions, with the privacy part. Change the date in it when you change the words. |
 | `src/content/godot-license.ts` | The license of the game engine, shown at the end of the terms |
 | `src/content/releases.ts` | Versions shown before GitHub is connected |

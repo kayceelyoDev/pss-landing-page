@@ -3,7 +3,7 @@ import type { Platform } from "@/lib/parse-report";
 /** What each version of the game needs, and how to install it. The download page and the download window use the same steps. */
 export const install: Record<Platform, { needs: string[]; steps: string[] }> = {
   windows: {
-    needs: ["64-bit Windows 10 or 11", "Made on a laptop with an RTX 3050 and 8 GB of memory"],
+    needs: ["64-bit Windows 10 or 11", "8 GB of memory"],
     steps: [
       "Unzip the file into any folder.",
       "Open PSS.exe.",
