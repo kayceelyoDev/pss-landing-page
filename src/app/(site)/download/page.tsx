@@ -8,7 +8,7 @@ import { install } from "@/content/install";
 import bridge from "@/images/bridge.jpg";
 import { formatDate } from "@/lib/parse-release";
 import { platforms, type Platform } from "@/lib/parse-report";
-import { getReleases, releasesPage } from "@/lib/releases";
+import { getReleases } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
@@ -19,7 +19,6 @@ export const metadata: Metadata = {
 
 export default async function DownloadPage() {
   const [[latest], donations] = await Promise.all([getReleases(), openDonations()]);
-  const github = releasesPage();
 
   return (
     <>
@@ -73,11 +72,6 @@ export default async function DownloadPage() {
           <p>
             <Link href="/versions">See what is new in version {latest.version}</Link>
           </p>
-          {github && (
-            <p>
-              <a href={github}>All files on GitHub</a>
-            </p>
-          )}
           <p>
             Something not working? <Link href="/report">Report a bug</Link>
           </p>

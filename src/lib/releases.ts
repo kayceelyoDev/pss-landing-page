@@ -32,9 +32,3 @@ export async function getReleases(): Promise<[Release, ...Release[]]> {
   const [first, ...rest] = toReleases((await response.json()) as GitHubRelease[]);
   return first ? [first, ...rest] : localReleases;
 }
-
-/** The page on GitHub with all game files. Null until GITHUB_RELEASES_REPO is set. */
-export function releasesPage(): string | null {
-  const repo = releasesRepo();
-  return repo ? `https://github.com/${repo}/releases` : null;
-}

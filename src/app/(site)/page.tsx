@@ -12,14 +12,13 @@ import { Waves } from "@/components/waves";
 import { departure, scenes } from "@/content/scenes";
 import sunset from "@/images/sunset.jpg";
 import { formatDate, type Release } from "@/lib/parse-release";
-import { getReleases, releasesPage } from "@/lib/releases";
+import { getReleases } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
 export default async function HomePage() {
   const [[latest, previous], donations] = await Promise.all([getReleases(), openDonations()]);
   const ready = Boolean(latest.windows || latest.android);
-  const github = releasesPage();
 
   return (
     <>
@@ -80,11 +79,6 @@ export default async function HomePage() {
               <Link href="/download#install" className="text-link">
                 How to install
               </Link>
-              {github && (
-                <a href={github} className="text-link">
-                  All files on GitHub
-                </a>
-              )}
             </div>
           </div>
           <div>

@@ -63,6 +63,10 @@ Open `/admin` on a computer or a phone. It has six pages:
 | Notifications | New bug reports, new versions, round numbers of players, and logins |
 | Settings | A notice on the website, bug reports on or off, counting visits on or off, your donation page, which notifications you want, and a check of the system |
 
+An open admin page updates by itself: it looks for something new every 10 seconds and shows it without a refresh. It stops
+while the tab is in the background, and after 30 minutes without a touch of the mouse or keyboard, because the free
+database has only so many hours a month. It goes on as soon as you come back.
+
 Notifications are only in the admin. Nothing is sent to your phone or email.
 
 Every change tells you whether it worked, beside the button or at the bottom of the screen. When you are logged out in

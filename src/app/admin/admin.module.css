@@ -299,6 +299,33 @@
   font-size: 34px;
 }
 
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-right: auto;
+  color: var(--quiet);
+  font-size: 16px;
+}
+
+.live::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1b6b3c;
+  content: "";
+}
+
+.live[data-state="paused"]::before {
+  background: #7b8794;
+}
+
+.live[data-state="failed"]::before,
+.live[data-state="out"]::before {
+  background: #a01f18;
+}
+
 .attention {
   padding: 20px 28px;
   border: 2px solid #d9a42a;

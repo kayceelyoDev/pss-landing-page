@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import styles from "./admin.module.css";
+import { LiveUpdate } from "./live-update";
 import { MyBrowser } from "./my-browser";
-import type { Badges } from "./open-admin";
+import type { Opened } from "./open-admin";
 import { SideBar } from "./side-bar";
 
-type Props = { title: string; badges: Badges; /** Buttons beside the title */ actions?: ReactNode; children: ReactNode };
+type Props = { title: string; badges: Opened; /** Buttons beside the title */ actions?: ReactNode; children: ReactNode };
 
 /** The frame around every admin page. */
 export function Shell({ title, badges, actions, children }: Props) {
@@ -14,6 +15,7 @@ export function Shell({ title, badges, actions, children }: Props) {
       <main id="main" className={styles.main}>
         <header className={styles.title}>
           <h1>{title}</h1>
+          <LiveUpdate mark={badges.mark} />
           {actions}
         </header>
         {children}
