@@ -106,7 +106,7 @@ Open **Numbers** on the admin page.
 | Number | What it means |
 |---|---|
 | Games opened for the first time | The real downloads: the game was downloaded, installed and started. The game itself tells this. |
-| Download clicks | Somebody pressed a download button, once a day for each person and file |
+| Download clicks | Somebody agreed to the terms and started a download, once a day for each person and file |
 | GitHub downloads | GitHub's own count of the files it handed out. GitHub does not say if stopped downloads are left out. |
 | Website visitors | Each person counts once a day. Phones that share one internet address and look the same count as one. |
 | Players | How many games were opened that day, each one once |
@@ -173,5 +173,5 @@ Everyone can also stop the movement with the button at the bottom of the page.
 | `src/lib/` | Reading GitHub Releases, saving bug reports, notifications, donations, settings, the admin login |
 | `src/app/admin/` | The private admin, one folder for each page |
 | `src/app/api/game/` | Where the game tells that it was opened |
-| `src/components/download-window.tsx` | The window that opens when somebody presses a download button |
+| `src/components/download-window.tsx` | The window that opens when somebody presses a download button. The file downloads only after the box about the terms is ticked |
 | `src/components/`, `src/app/` | The parts and the pages |

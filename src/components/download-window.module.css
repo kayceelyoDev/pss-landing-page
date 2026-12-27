@@ -65,6 +65,65 @@
   text-underline-offset: 4px;
 }
 
+.words h2:focus {
+  outline: none;
+}
+
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border: 2px solid #b4c5d6;
+  border-radius: var(--round);
+  cursor: pointer;
+}
+
+.agree:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.agree:has(input[aria-invalid]) {
+  border-color: #a01f18;
+}
+
+.agree input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.missing {
+  color: #a01f18;
+  font-weight: 600;
+}
+
+.words a:global(.button-link) {
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.words button.waiting,
+.words button.waiting:hover {
+  background: #5f6f84;
+}
+
+.words button.cancel {
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 .donate {
   align-self: stretch;
   margin-top: 6px;

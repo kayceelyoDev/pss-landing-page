@@ -3,7 +3,7 @@ import { countryOf, deviceOf, isPage, isRobot, parseFileName, sourceOf } from "@
 import { getReleases } from "@/lib/releases";
 import { siteSettings } from "@/lib/site-settings";
 
-/** The visitor's browser tells that a page was opened, or a download button was pressed. The answer is always empty. */
+/** The visitor's browser tells that a page was opened, or a download was started. The answer is always empty. */
 export async function POST(request: Request): Promise<Response> {
   const { headers } = request;
   const agent = headers.get("user-agent") ?? "";

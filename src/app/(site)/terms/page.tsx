@@ -83,7 +83,8 @@ function termsSections(github: string | null): Section[] {
             these terms, “I” and “me” mean that maker. “The game” means Philippines Ship Simulator, with its updates.
           </p>
           <p>
-            By downloading, installing or playing the game, you agree to these terms. If you do not agree, do not download or
+            Before a download from this website starts, you tick a box to say that you have read these terms and agree to them.
+            Also by installing or playing the game, you agree to these terms. If you do not agree, do not download or
             play it, and delete any copy that you have. You can read this website without agreeing to anything.
           </p>
           <p>
@@ -264,7 +265,7 @@ function termsSections(github: string | null): Section[] {
           <h3>When you visit this website</h3>
           <p>
             The website counts visits. It saves how many visitors came on a day, from which country and which website, with what
-            kind of device, which pages they opened, and which download buttons they pressed. These are only totals. To count
+            kind of device, which pages they opened, and which downloads they started. These are only totals. To count
             each visitor once, it turns your internet address and browser type into scrambled codes. The address itself is not
             saved with the counts, and the codes are normally deleted within a few days.
           </p>

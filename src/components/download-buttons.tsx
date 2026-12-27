@@ -7,7 +7,7 @@ import styles from "./download-buttons.module.css";
 
 const order: Platform[] = ["windows", "android"];
 
-/** The two files of the newest version. Pressing one also opens the download window, see download-window.tsx. */
+/** The two files of the newest version. Pressing one opens the download window, where the file waits for a yes to the terms. */
 export function DownloadButtons({ release }: { release: Release }) {
   return (
     <div className={`glass ${styles.group} ${styles.onGlass}`}>
@@ -43,32 +43,29 @@ function DownloadButton({ platform, release }: { platform: Platform; release: Re
       </span>
     </>
   );
-  const shared = { className: styles.button, "data-platform": platform, "data-download": `${platform} ${version}` };
 
-  if (!file) {
-    return (
-      <button type="button" {...shared}>
-        {words}
-      </button>
-    );
-  }
   return (
-    <a
-      {...shared}
-      href={file.url}
-      data-size={formatBytes(file.bytes)}
-      aria-label={`Download version ${version} for ${platforms[platform]}, ${formatBytes(file.bytes)}`}
+    // Not a link to the file, or a player could save it without agreeing to the terms.
+    <button
+      type="button"
+      className={styles.button}
+      data-platform={platform}
+      data-download={`${platform} ${version}`}
+      data-url={file?.url}
+      data-size={file ? formatBytes(file.bytes) : undefined}
+      aria-label={file ? `Download version ${version} for ${platforms[platform]}, ${formatBytes(file.bytes)}` : undefined}
     >
       {words}
-    </a>
+    </button>
   );
 }
 
-/** Stands beside every place where a file can be downloaded, so nobody downloads without a way to read the terms. */
+/** Stands beside every place with download buttons. The download window asks for the yes. */
 export function TermsNotice() {
   return (
     <p className={styles.terms}>
-      By downloading, you agree to the <Link href="/terms">terms and conditions</Link>.
+      To download, you must agree to the <Link href="/terms">terms and conditions</Link>.
+      <noscript> Downloads need JavaScript. Turn it on in your browser, then load the page again.</noscript>
     </p>
   );
 }

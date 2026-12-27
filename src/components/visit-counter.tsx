@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { MINE_KEY } from "@/lib/parse-visit";
 
-/** Tells the server which page was opened and which download button was pressed. It keeps nothing in the browser. */
+/** Tells the server which page was opened and which download was started. It keeps nothing in the browser. */
 export function VisitCounter() {
   const page = usePathname();
 
