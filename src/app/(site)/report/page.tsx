@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ReportForm } from "@/components/report-form";
 import { SiteHeader } from "@/components/site-header";
-import { ships } from "@/content/ships";
+import { shipsIn } from "@/content/ships";
 import fog from "@/images/fog.jpg";
 import { databaseReady } from "@/lib/database";
 import { getReleases } from "@/lib/releases";
@@ -31,7 +31,7 @@ export default async function ReportPage() {
 
       <main id="main" className={`wrap ${styles.main}`}>
         {databaseReady() && reportsOpen ? (
-          <ReportForm versions={releases.map((release) => release.version)} ships={ships.map((ship) => ship.name)} />
+          <ReportForm versions={releases.map((release) => release.version)} ships={shipsIn(releases[0].version).map((ship) => ship.name)} />
         ) : (
           <p className={styles.closed}>Bug reports are closed for now. Come back in a few days.</p>
         )}

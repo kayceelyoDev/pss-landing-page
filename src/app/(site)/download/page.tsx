@@ -4,8 +4,10 @@ import Link from "next/link";
 import { DownloadButtons, TermsNotice } from "@/components/download-buttons";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
+import { SpecSection } from "@/components/spec-sheet";
 import { install } from "@/content/install";
-import { always, specs, tested } from "@/content/specs";
+import { androidComes } from "@/content/android";
+import { phone, pc, testedPc } from "@/content/specs";
 import bridge from "@/images/bridge.jpg";
 import { formatDate } from "@/lib/parse-release";
 import { platforms, type Platform } from "@/lib/parse-report";
@@ -13,10 +15,13 @@ import { getReleases } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Download",
-  description: "Download Philippines Ship Simulator for Windows, free. Android comes later. What it needs, and how to install it.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [{ android }] = await getReleases();
+  return {
+    title: "Download",
+    description: `Download Philippines Ship Simulator for Windows${android ? " and Android" : ""}, free. What it needs, and how to install it.`,
+  };
+}
 
 export default async function DownloadPage() {
   const [[latest], donations] = await Promise.all([getReleases(), openDonations()]);
@@ -46,96 +51,61 @@ export default async function DownloadPage() {
           {(Object.keys(platforms) as Platform[]).map((platform) => (
             <section key={platform} data-platform={platform}>
               <h2>{platforms[platform]}</h2>
-              {platform === "android" && !latest.android ? (
-                <p>The PC version comes first. The Android version will be here when it is ready.</p>
-              ) : (
-                <>
-                  <h3>What you need</h3>
-                  <ul>
-                    {install[platform].needs.map((need) => (
-                      <li key={need}>{need}</li>
-                    ))}
-                    {platform === "windows" && (
-                      <li>
-                        <a href="#specs">What your PC needs for each graphics setting</a>
-                      </li>
-                    )}
-                  </ul>
-                  <h3>How to install</h3>
-                  <ol>
-                    {install[platform].steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                </>
-              )}
+              {platform === "android" && !latest.android && <p>The Android version comes {androidComes()}. You can already look if your phone is ready.</p>}
+              <h3>What you need</h3>
+              <ul>
+                {install[platform].needs.map((need) => (
+                  <li key={need}>{need}</li>
+                ))}
+                <li>
+                  {platform === "windows" ? (
+                    <a href="#specs">What your PC needs for each graphics setting</a>
+                  ) : (
+                    <a href="#phone-specs">Which phones suit each graphics setting</a>
+                  )}
+                </li>
+              </ul>
+              <h3>How to install</h3>
+              <ol>
+                {install[platform].steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
             </section>
           ))}
         </div>
 
-        <section id="specs" className={styles.specs} aria-labelledby="specs-title">
-          <h2 id="specs-title">What your PC needs</h2>
+        <SpecSection
+          id="specs"
+          title="What your PC needs"
+          intro="The game has four graphics settings. Find the parts closest to yours, at a screen size of 1920 × 1080. You can change the setting in the game under Settings, Graphics."
+          sheet={pc}
+        >
           <p>
-            The game has four graphics settings. Find the parts closest to yours, at a screen size of 1920 × 1080. You can change
-            the setting in the game under Settings, Graphics.
+            The game was measured on {testedPc.pc}. In the busy port of Cebu it ran at {testedPc.speeds}. The other parts are
+            estimates. If the game runs differently on your PC, <Link href="/report">tell me</Link>.
           </p>
-          {/* The roles keep it a table for screen readers, because on a phone the style turns the rows into blocks. */}
-          <table role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                {["Setting", "Processor", "Graphics card", "Speed"].map((head) => (
-                  <th key={head} role="columnheader" scope="col">
-                    {head}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {specs.map((spec) => (
-                <tr key={spec.preset} role="row">
-                  <th role="rowheader" scope="row">
-                    <span className={styles.preset}>{spec.preset}</span> {spec.note}
-                    <span className={styles.looks}>{spec.looks}</span>
-                  </th>
-                  <td role="cell" data-head="Processor">
-                    {spec.processor}
-                  </td>
-                  <td role="cell" data-head="Graphics card">
-                    {spec.graphics}
-                  </td>
-                  <td role="cell" data-head="Speed">
-                    {spec.speed}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <p>
+            Press F9 in the game to see your fps. A lower setting helps most when the graphics card is slow, and less when the
+            processor is slow.
+          </p>
+        </SpecSection>
 
-          <div className={styles.under}>
-            <div>
-              <h3>For every setting</h3>
-              <dl>
-                {always.map(([what, need]) => (
-                  <div key={what}>
-                    <dt>{what}</dt>
-                    <dd>{need}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div>
-              <h3>How sure is this?</h3>
-              <p>
-                The game was measured on {tested.pc}. In the busy port of Cebu it ran at {tested.speeds}. The other parts are
-                estimates. If the game runs differently on your PC, <Link href="/report">tell me</Link>.
-              </p>
-              <p>
-                Press F9 in the game to see your fps. A lower setting helps most when the graphics card is slow, and less when the
-                processor is slow.
-              </p>
-            </div>
-          </div>
-        </section>
+        <SpecSection
+          id="phone-specs"
+          title="What your phone needs"
+          intro="The game looks at the chip in your phone and picks the setting that suits it. You can change it under Settings, Graphics, up to one step higher."
+          sheet={phone}
+        >
+          <p>
+            The game was measured on one phone, a Galaxy A23 with 6 GB of memory. On Low it ran at about 30 fps in port and 40 at
+            sea, and at about 25 on the bridge in a busy port. The other phones are estimates from the speed of their chip.
+          </p>
+          <p>
+            For a smoother game, take a phone from the Medium row or better. When a phone gets hot, the game holds itself at 30 fps
+            until it has cooled down. <Link href="/report">Tell me</Link> how it runs on yours.
+          </p>
+        </SpecSection>
 
         <div className={styles.more}>
           <p>There is no version for iPhone, iPad or Mac.</p>
@@ -144,6 +114,9 @@ export default async function DownloadPage() {
           </p>
           <p>
             Something not working? <Link href="/report">Report a bug</Link>
+          </p>
+          <p>
+            <Link href="/#faq">Questions and answers</Link>
           </p>
           {donations && (
             <p>

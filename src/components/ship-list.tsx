@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { ships } from "@/content/ships";
+import type { Ship } from "@/content/ships";
 import styles from "./ship-list.module.css";
 
-export function ShipList() {
+export function ShipList({ ships }: { ships: Ship[] }) {
   return (
     <ul className={styles.list}>
       {ships.map((ship) => (

@@ -5,10 +5,11 @@ import { changeMark } from "@/lib/change-mark";
 import { databaseReady } from "@/lib/database";
 import { countUnread, notify } from "@/lib/notifications";
 import { getReleases, releasesRepo } from "@/lib/releases";
+import { countReceipts } from "@/lib/receipts";
 import { countByStatus } from "@/lib/reports";
 
 /** The numbers in the side bar */
-export type Badges = { reports: number; notifications: number };
+export type Badges = { reports: number; receipts: number; notifications: number };
 
 /** What every admin page gives to its frame. `mark` changes when anything in the admin changes. */
 export type Opened = Badges & { mark: string };
@@ -18,8 +19,8 @@ export async function openAdmin(here: string): Promise<Opened> {
   if (!databaseReady() || !(await isAdmin())) redirect(loginAddress(here));
   // Before the page reads anything, so a change in the meantime is noticed at the next look.
   const mark = await readMark();
-  const [statuses, notifications] = await Promise.all([countByStatus(), countUnread()]);
-  return { reports: statuses.new, notifications, mark };
+  const [statuses, receipts, notifications] = await Promise.all([countByStatus(), countReceipts(), countUnread()]);
+  return { reports: statuses.new, receipts: receipts.waiting, notifications, mark };
 }
 
 /** Also takes in the versions and how often GitHub handed them out. */

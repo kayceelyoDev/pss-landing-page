@@ -95,6 +95,23 @@
   font-weight: 650;
 }
 
+.receipt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 32px clamp(40px, 7vw, 112px);
+  margin-top: clamp(56px, 8vw, 104px);
+}
+
+.receipt h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+}
+
+.receipt h2 ~ p {
+  max-width: 48ch;
+  margin-top: 16px;
+}
+
 .codes {
   display: flex;
   flex-wrap: wrap;

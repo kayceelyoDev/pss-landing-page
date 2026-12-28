@@ -11,11 +11,12 @@ export const install: Record<Platform, { needs: string[]; steps: string[] }> = {
     ],
   },
   android: {
-    needs: ["A 64-bit phone or tablet", "Tested on a phone with 6 GB of memory"],
+    needs: ["Android 7 or newer, 64-bit", "6 GB of memory", "2 GB of free space while you install"],
     steps: [
       "Open the downloaded APK file on your phone.",
       "Allow your browser to install apps when Android asks.",
-      "To update later, install the new APK over the old one.",
+      "If Google Play Protect warns about an unknown app, choose More details, then Install anyway.",
+      "Small updates come by themselves. For a big one, install the new APK over the old one. Do not remove the old one first, or your saved games are gone.",
     ],
   },
 };

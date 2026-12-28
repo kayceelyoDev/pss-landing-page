@@ -89,6 +89,13 @@
   padding-bottom: var(--section);
 }
 
+.faq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 32px 72px;
+  padding-bottom: var(--section);
+}
+
 .facts {
   max-width: 46ch;
   margin: 18px 0 28px;

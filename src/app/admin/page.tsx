@@ -33,7 +33,7 @@ export default async function OverviewPage() {
 
   return (
     <Shell title="Overview" badges={badges}>
-      {(urgent > 0 || todo.length > 0) && (
+      {(urgent > 0 || badges.receipts > 0 || todo.length > 0) && (
         <section className={styles.attention}>
           <h2>To do</h2>
           <ul>
@@ -41,6 +41,14 @@ export default async function OverviewPage() {
               <li>
                 <Link href="/admin/reports?status=all&sort=priority" className={styles.holdsBusy}>
                   {urgent === 1 ? "1 open bug has high priority" : `${urgent} open bugs have high priority`}
+                  <LinkBusy />
+                </Link>
+              </li>
+            )}
+            {badges.receipts > 0 && (
+              <li>
+                <Link href="/admin/receipts" className={styles.holdsBusy}>
+                  {badges.receipts === 1 ? "1 new donation receipt" : `${badges.receipts} new donation receipts`}
                   <LinkBusy />
                 </Link>
               </li>

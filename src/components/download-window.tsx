@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { androidComes } from "@/content/android";
 import { install } from "@/content/install";
 import bridge from "@/images/bridge.jpg";
 import { platforms } from "@/lib/parse-report";
@@ -133,9 +134,9 @@ export function DownloadWindow({ donate }: { /** Donations are open */ donate: b
             </>
           ) : (
             <>
-              <h2 id="download-title">The {name} version is coming {platform === "android" ? "later" : "soon"}</h2>
+              <h2 id="download-title">The {name} version is coming {platform === "android" ? androidComes() : "soon"}</h2>
               <p>
-                {platform === "android" ? "The PC version comes first." : `There is no file for ${name} yet.`} You can already{" "}
+                There is no file for {name} yet. You can already{" "}
                 <Link href="/versions" onClick={close}>
                   read what is new in version {version}
                 </Link>

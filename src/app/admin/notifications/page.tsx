@@ -42,7 +42,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
 
       {notifications.length === 0 ? (
         <p className={styles.empty}>
-          {chosen === "unread" ? "You have read everything." : "Nothing here yet. New bug reports, players, versions and logins show up on this page."}
+          {chosen === "unread" ? "You have read everything." : "Nothing here yet. New bug reports, donation receipts, players, versions and logins show up on this page."}
         </p>
       ) : (
         <ul className={styles.news}>

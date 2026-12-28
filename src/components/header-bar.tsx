@@ -10,6 +10,7 @@ const links = [
   { href: "/#ships", label: "Ships" },
   { href: "/#film", label: "Film" },
   { href: "/versions", label: "Versions" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/report", label: "Report a bug" },
 ];
 

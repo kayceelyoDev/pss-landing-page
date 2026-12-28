@@ -56,6 +56,12 @@ export function cleanText(value: unknown): string {
     .trim();
 }
 
+export const EMAIL_WRONG = "Write a full email address, such as juan@example.com, or leave it empty.";
+
+export function isEmail(text: string): boolean {
+  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(text);
+}
+
 export function parseReport(form: FormData): { report: NewReport } | { errors: ReportErrors } {
   const text = (name: string) => cleanText(form.get(name));
   const errors: ReportErrors = {};
@@ -78,9 +84,7 @@ export function parseReport(form: FormData): { report: NewReport } | { errors: R
   for (const name of ["what", "doing", "version", "ship", "device", "email"] as const) {
     if (report[name].length > LIMITS[name]) errors[name] = `Make this shorter: at most ${LIMITS[name]} letters.`;
   }
-  if (report.email && !errors.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(report.email)) {
-    errors.email = "Write a full email address, such as juan@example.com, or leave it empty.";
-  }
+  if (report.email && !errors.email && !isEmail(report.email)) errors.email = EMAIL_WRONG;
 
   if (!isPlatform(platform) || Object.keys(errors).length > 0) return { errors };
   return { report: { ...report, platform } };

@@ -22,7 +22,8 @@ Then open http://localhost:3000.
 ## Put out a new version of the game
 
 The game files live on GitHub Releases. The website reads them, so you never edit code for a new version.
-The first releases are for PC only: without an APK the site says "Comes after the PC version" for Android.
+As soon as a release has an APK, the site offers it and every "Android comes on ..." text changes by itself. Until then it shows
+the day in `src/content/android.ts`, or "soon" when that day has passed.
 
 **Easiest:** open Claude in the game project and say "Publish version 0.5". By hand:
 
@@ -52,15 +53,16 @@ The newest version is the one published last. If GitHub is down, visitors keep s
 
 ## The admin
 
-Open `/admin` on a computer or a phone. It has six pages:
+Open `/admin` on a computer or a phone. It has seven pages:
 
 | Page | What you see there |
 |---|---|
 | Overview | Today's players and visitors, the latest reports, and what still needs to be done |
 | Bug reports | Every report, with search, status and priority. Tick several to change or delete them together, or save the list as a file for Excel. |
+| Donations | The receipts that players send after a donation, with a button to write them an email |
 | Numbers | How many people download and play |
 | Versions | Every version with its files, downloads, players and open bugs |
-| Notifications | New bug reports, new versions, round numbers of players, and logins |
+| Notifications | New bug reports, donation receipts, new versions, round numbers of players, and logins |
 | Settings | A notice on the website, bug reports on or off, counting visits on or off, your donation page, which notifications you want, and a check of the system |
 
 An open admin page updates by itself: it looks for something new every 10 seconds and shows it without a refresh. It stops
@@ -83,7 +85,13 @@ Open **Settings** on the admin page and go to **Donations**.
 
 The Donate page and its links in the menu, on the home page, on the Download page and in the download window appear
 with the first QR code. They go away when you turn off **Accept donations**. The website never handles money: players
-pay in their own app, so you see donations only in GCash or Maya, not in the admin.
+pay in their own app, so you see the money only in GCash or Maya.
+
+**Receipts.** Under the QR codes a player can send a picture of the receipt, with an email address and a message if they want.
+You find it in the admin under **Donations**. **Write an email** opens your own email program with a short thank-you that
+you can change. **Mark as done** when you have answered: 30 days later the receipt is deleted by itself, as the terms promise.
+A picture can be made up, so look in your app to be sure that the money arrived. The limit is 10 receipts an hour from one
+internet address and 100 a day in all.
 
 **Check the sounds first.** The ship sounds and voices were made on the free ElevenLabs plan, which does not allow
 commercial use. It is not clear if donations count as that. Ask ElevenLabs, or make the sounds again on a paid plan.
@@ -150,7 +158,6 @@ Until step 7 is done, the Report a bug page says that reports are not open yet.
 ## Before the first public release
 
 - Build the updater first (`docs/specs/updater-plan.md` in the PC project), or players download the whole game again for the next version.
-- Later, before the first Android release: sign the APK with a real key. The present one has a test key, and players would have to uninstall the game when you change it.
 - Keep the line "made with elevenlabs.io" in the footer, and put it in the game's credits too. The free ElevenLabs plan asks for it, and does not allow earning money with the game.
 
 ## What moves
@@ -164,9 +171,12 @@ Everyone can also stop the movement with the button at the bottom of the page.
 | Path | What |
 |---|---|
 | `src/content/scenes.ts` | The words and readings of the four night scenes |
-| `src/content/ships.ts` | The seven ships |
+| `src/content/ships.ts` | The ships. One with `since` shows from that version on. |
+| `src/content/faq.tsx` | The questions and answers on the home page |
+| `src/content/contact.ts` | The address of the TikTok page, for the answer about Discord |
+| `src/content/android.ts` | The day the Android version is planned for |
 | `src/content/install.ts` | What the game needs and how to install it |
-| `src/content/specs.ts` | What a PC needs for each graphics setting. Change it when the settings in the game change. |
+| `src/content/specs.ts` | What a PC and a phone need for each graphics setting. Change it when the settings in the game change. |
 | `src/app/(site)/terms/page.tsx` | The terms and conditions, with the privacy part. Change the date in it when you change the words. |
 | `src/content/godot-license.ts` | The license of the game engine, shown at the end of the terms |
 | `src/content/releases.ts` | Versions shown before GitHub is connected |

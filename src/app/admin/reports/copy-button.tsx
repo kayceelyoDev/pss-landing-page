@@ -5,7 +5,7 @@ import styles from "../admin.module.css";
 import type { Result } from "../attempt";
 import { Message } from "../messages";
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, label = "Copy as text" }: { text: string; label?: string }) {
   const [result, setResult] = useState<Result | null>(null);
 
   async function copy() {
@@ -20,7 +20,7 @@ export function CopyButton({ text }: { text: string }) {
   return (
     <div className={styles.buttons}>
       <button type="button" className={styles.quiet} onClick={copy}>
-        Copy as text
+        {label}
       </button>
       <Message result={result} />
     </div>

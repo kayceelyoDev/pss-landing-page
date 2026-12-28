@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DownloadLink } from "@/components/download-buttons";
+import { FaqList } from "@/components/faq-list";
 import { FilmPlayer } from "@/components/film-player";
 import { NoteList } from "@/components/release-notes";
 import { Passage } from "@/components/passage";
@@ -9,7 +10,10 @@ import { SeaScene } from "@/components/sea-scene";
 import { ShipList } from "@/components/ship-list";
 import { SiteHeader } from "@/components/site-header";
 import { Waves } from "@/components/waves";
+import { androidComes } from "@/content/android";
+import { questions } from "@/content/faq";
 import { departure, scenes } from "@/content/scenes";
+import { shipsIn } from "@/content/ships";
 import sunset from "@/images/sunset.jpg";
 import { formatDate, type Release } from "@/lib/parse-release";
 import { getReleases } from "@/lib/releases";
@@ -19,6 +23,7 @@ import styles from "./page.module.css";
 export default async function HomePage() {
   const [[latest, previous], donations] = await Promise.all([getReleases(), openDonations()]);
   const ready = Boolean(latest.windows || latest.android);
+  const ships = shipsIn(latest.version);
 
   return (
     <>
@@ -56,8 +61,8 @@ export default async function HomePage() {
         <Waves />
 
         <section id="ships" className={`wrap ${styles.section}`}>
-          <h2>Seven ships to take out</h2>
-          <ShipList />
+          <h2>{ships.length === 7 ? "Seven" : "Ten"} ships to take out</h2>
+          <ShipList ships={ships} />
         </section>
 
         <section id="film" className={`wrap ${styles.section}`} aria-label="Film">
@@ -71,8 +76,8 @@ export default async function HomePage() {
               {formatDate(latest.date)}.{latest.testBuild && " Test build."} The PC version is made on an RTX&nbsp;3050 laptop
               with 8&nbsp;GB of memory.{" "}
               {latest.android
-                ? "Android needs a 64-bit phone and is tested with 6\u00a0GB."
-                : "The Android version comes later."}
+                ? "The Android version is tested on a Galaxy\u00a0A23 with 6\u00a0GB."
+                : `The Android version comes ${androidComes()}.`}
             </p>
             <DownloadLink release={latest} look="solid" />
             <div className={styles.links}>
@@ -81,6 +86,9 @@ export default async function HomePage() {
               </Link>
               <Link href="/download#specs" className="text-link">
                 What your PC needs
+              </Link>
+              <Link href="/download#phone-specs" className="text-link">
+                What your phone needs
               </Link>
             </div>
           </div>
@@ -91,6 +99,11 @@ export default async function HomePage() {
               See all versions
             </Link>
           </div>
+        </section>
+
+        <section id="faq" className={`wrap ${styles.faq}`}>
+          <h2>Questions and answers</h2>
+          <FaqList questions={questions({ android: Boolean(latest.android), donations: donations !== null })} />
         </section>
 
         {donations && (

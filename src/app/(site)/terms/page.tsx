@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this date whenever the words below change. */
-const UPDATED = "2026-12-27";
+const UPDATED = "2026-12-28";
 
 type Section = { id: string; title: string; words: ReactNode };
 
@@ -176,13 +176,13 @@ const sections: Section[] = [
     words: (
       <>
         <p>
-          When the Windows version opens, it looks on GitHub for a newer version. It downloads small updates by itself and
+          When the game opens, it looks on GitHub for a newer version. It downloads small updates by itself and
           uses them the next time you start the game. You can turn this off in the settings of the game, under “Update
           automatically”. These terms also cover the updates.
         </p>
         <p>
           I may change the game, stop working on it, or take it or this website offline at any time. I do not promise new
-          versions, an Android version or help with problems.
+          versions or help with problems.
         </p>
       </>
     ),
@@ -234,6 +234,10 @@ const sections: Section[] = [
           <Link href="/report">write to me</Link> as soon as you can. If you are under 18, ask a parent or guardian before you
           donate.
         </p>
+        <p>
+          After a donation you can send me your receipt, but you do not have to. I never ask for your MPIN, a password or a
+          one-time code.
+        </p>
       </>
     ),
   },
@@ -279,6 +283,15 @@ const sections: Section[] = [
           internet address is normally kept for about a day.
         </p>
 
+        <h3>When you send a donation receipt</h3>
+        <p>
+          You never have to send one. If you do, I get the picture, and your message and email address if you add them. A receipt
+          can show your name, your phone number, the amount and the date, so cover what you do not want to share. I use this only
+          to know who helped and to write back to you, because you chose to send it. Only I can see it. When I have answered or
+          looked at a receipt, I mark it as done, and it is normally deleted 30 days later. You can ask me to delete it sooner. To
+          stop floods of receipts, a scrambled code of your internet address is normally kept for about a day.
+        </p>
+
         <h3>When you play</h3>
         <p>
           Once a day, the game tells this website that it was opened: its version, Windows or Android, and whether it is the
@@ -290,7 +303,7 @@ const sections: Section[] = [
         <h3>Who else handles data</h3>
         <p>
           <a href="https://vercel.com/legal/privacy-policy">Vercel</a> runs this website,{" "}
-          <a href="https://neon.com/privacy-policy">Neon</a> stores the counts and reports, and{" "}
+          <a href="https://neon.com/privacy-policy">Neon</a> stores the counts, reports and receipts, and{" "}
           <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> holds
           the game files and updates. Like every internet service, they see your internet address when your device connects to
           them. They may handle data outside the Philippines, under their own privacy rules. I give data to nobody else, unless
@@ -305,7 +318,7 @@ const sections: Section[] = [
           complain to the <a href="https://privacy.gov.ph">National Privacy Commission</a> of the Philippines, or to the
           privacy office where you live.
         </p>
-        <p>If you are under 18, ask a parent or guardian before you send a report, and leave the email field empty.</p>
+        <p>If you are under 18, ask a parent or guardian before you send a report or a receipt, and leave the email field empty.</p>
       </>
     ),
   },

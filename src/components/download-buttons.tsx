@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Release } from "@/lib/parse-release";
 import { formatBytes } from "@/lib/parse-release";
+import { androidComes } from "@/content/android";
 import { platforms, type Platform } from "@/lib/parse-report";
 import { DownloadIcon, PhoneIcon, WindowsIcon } from "./icons";
 import styles from "./download-buttons.module.css";
@@ -39,7 +40,7 @@ function DownloadButton({ platform, release }: { platform: Platform; release: Re
       {platform === "windows" ? <WindowsIcon /> : <PhoneIcon />}
       <span className={styles.words}>
         <strong>{file ? `Download for ${platforms[platform]}` : platforms[platform]}</strong>
-        <span>{file ? formatBytes(file.bytes) : platform === "android" ? "Comes after the PC version" : `Version ${version}, coming soon`}</span>
+        <span>{file ? formatBytes(file.bytes) : platform === "android" ? `Coming ${androidComes()}` : `Version ${version}, coming soon`}</span>
       </span>
     </>
   );

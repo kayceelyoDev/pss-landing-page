@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ReceiptForm } from "@/components/receipt-form";
 import { SafePicture } from "@/components/safe-picture";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
@@ -31,7 +32,17 @@ export default async function DonatePage() {
 
       <main id="main" className={`wrap ${styles.main}`}>
         {donations ? (
-          <Giving donations={donations} />
+          <>
+            <Giving donations={donations} />
+            <section id="receipt" className={styles.receipt}>
+              <div>
+                <h2>Did you donate? Send me the receipt</h2>
+                <p>You do not have to. With it I know who helped, and with your email address I can write back and thank you.</p>
+                <p>I never ask for your MPIN, a password or a one-time code. Do not give them to anyone, also not to me.</p>
+              </div>
+              <ReceiptForm />
+            </section>
+          </>
         ) : (
           <div className={styles.closed}>
             <p>Donations are not open yet. You can already help by telling me what goes wrong in the game.</p>

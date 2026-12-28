@@ -77,6 +77,7 @@ export function SettingsForm({ settings, visitsLocked }: { settings: Settings; /
 
       <Panel title="Notifications">
         {row("tellReports", "New bug reports", "Every report a player sends")}
+        {row("tellDonations", "Donation receipts", "When somebody sends a receipt after a donation")}
         {row("tellPlayers", "Players", "The first player, then 10, 25, 50, 100 and more")}
         {row("tellVersions", "New versions", "When a version from GitHub is on the website")}
         {row("tellLogins", "Logins", "A new kind of device or country, and many wrong passwords")}

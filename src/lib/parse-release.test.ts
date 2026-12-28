@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatBytes, formatDate, parseNotes, repoName, toReleases, type GitHubRelease } from "./parse-release.ts";
+import { formatBytes, formatDate, isAtLeast, parseNotes, repoName, toReleases, type GitHubRelease } from "./parse-release.ts";
 
 const base: GitHubRelease = {
   tag_name: "v0.5",
@@ -76,4 +76,11 @@ test("the repository may be a name or a pasted link", () => {
   assert.equal(repoName("me/releases"), "me/releases");
   assert.equal(repoName(""), "");
   assert.equal(repoName(undefined), "");
+});
+
+test("versions are compared number by number", () => {
+  assert.deepEqual(
+    [isAtLeast("1.1.0", "1.1.0"), isAtLeast("1.1", "1.1.0"), isAtLeast("1.10", "1.9.9"), isAtLeast("2", "1.1.0"), isAtLeast("1.0.2", "1.1.0"), isAtLeast("0.4", "1.1.0")],
+    [true, true, true, true, false, false],
+  );
 });

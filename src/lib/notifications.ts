@@ -1,11 +1,12 @@
 import { query } from "./database.ts";
 import { readSettings, type Settings } from "./settings.ts";
 
-export const kinds = { report: "Bug reports", players: "Players", version: "Versions", login: "Logins" } as const;
+export const kinds = { report: "Bug reports", donation: "Donations", players: "Players", version: "Versions", login: "Logins" } as const;
 export type NotificationKind = keyof typeof kinds;
 
 const SWITCH: Record<NotificationKind, keyof Settings> = {
   report: "tellReports",
+  donation: "tellDonations",
   players: "tellPlayers",
   version: "tellVersions",
   login: "tellLogins",
@@ -32,6 +33,10 @@ export function isKind(value: unknown): value is NotificationKind {
 
 export function reportLink(id: number): string {
   return `/admin/reports?status=all&report=${id}`;
+}
+
+export function receiptLink(id: number): string {
+  return `/admin/receipts?receipt=${id}`;
 }
 
 /** Adds a notification, unless you turned off this kind. It never fails: what happened matters more than telling it. */
@@ -79,20 +84,26 @@ export async function readAll(): Promise<void> {
   await query("update notifications set read_at = now() where read_at is null");
 }
 
-/** The news about these reports was seen. True if any of it was still unread. */
-export async function readAboutReports(ids: number[]): Promise<boolean> {
-  const rows = await query("update notifications set read_at = now() where read_at is null and link = any($1::text[]) returning id", [
-    ids.map(reportLink),
-  ]);
+/** The news about these pages was seen. True if any of it was still unread. */
+export async function readAbout(links: string[]): Promise<boolean> {
+  const rows = await query("update notifications set read_at = now() where read_at is null and link = any($1::text[]) returning id", [links]);
   return rows.length > 0;
+}
+
+export async function readAboutReports(ids: number[]): Promise<boolean> {
+  return readAbout(ids.map(reportLink));
 }
 
 export async function isUnreadReport(id: number): Promise<boolean> {
   return (await query("select 1 from notifications where read_at is null and link = $1", [reportLink(id)])).length > 0;
 }
 
+export async function forgetAbout(links: string[]): Promise<void> {
+  await query("delete from notifications where link = any($1::text[])", [links]);
+}
+
 export async function forgetReports(ids: number[]): Promise<void> {
-  await query("delete from notifications where link = any($1::text[])", [ids.map(reportLink)]);
+  await forgetAbout(ids.map(reportLink));
 }
 
 const MILESTONES = [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10_000, 25_000, 50_000, 100_000];

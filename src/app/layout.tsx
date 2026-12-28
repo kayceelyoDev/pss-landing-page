@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { getReleases } from "@/lib/releases";
 import { siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -11,16 +12,19 @@ const hanken = localFont({
   variable: "--font-hanken",
 });
 
-const description =
-  "Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for Windows, with Android to follow.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: siteName, template: `%s | ${siteName}` },
-  description,
-  openGraph: { type: "website", siteName, title: siteName, description },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // The words of a link preview are not worth an error page when GitHub does not answer.
+  const releases = await getReleases().catch(() => null);
+  const devices = releases?.[0].android ? "Windows and Android" : "Windows, with Android to follow";
+  const description = `Sail a ferry through the night across the Visayas and dock her yourself in the morning. Free for ${devices}.`;
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: siteName, template: `%s | ${siteName}` },
+    description,
+    openGraph: { type: "website", siteName, title: siteName, description },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#14233a" };
 

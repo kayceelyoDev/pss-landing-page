@@ -7,10 +7,11 @@ import { adminAddress } from "@/lib/admin-address";
 import { endOtherSessions, endSession, isAdmin, startSession } from "@/lib/admin";
 import { removeCode, renameCode, saveCode, saveDonationPage } from "@/lib/donations";
 import { forgetLogins, mayLogIn, visitorId, WRONG_PASSWORDS_PER_HOUR } from "@/lib/limits";
-import { forgetReports, notify, readAboutReports, readAll, setRead } from "@/lib/notifications";
+import { forgetAbout, forgetReports, notify, readAbout, readAboutReports, readAll, receiptLink, setRead } from "@/lib/notifications";
 import { MAX_CODE_BYTES, parseDonations, ways } from "@/lib/parse-donations";
 import { cleanText, isJpeg, isPriority, isStatus, LIMITS } from "@/lib/parse-report";
 import { countryName, countryOf, deviceOf } from "@/lib/parse-visit";
+import { deleteReceipt, setReceiptDone } from "@/lib/receipts";
 import { changeReports, deleteReports, PAGE_SIZE, updateReport } from "@/lib/reports";
 import { parseSettings, saveSettings } from "@/lib/settings";
 import { SETTINGS_TAG } from "@/lib/site-settings";
@@ -106,6 +107,24 @@ export async function removeReport(id: number): Promise<Result> {
 /** The report is open on the screen, so its notification is read too. */
 export async function sawReport(id: number): Promise<void> {
   if ((await isAdmin()) && Number.isInteger(id) && (await readAboutReports([id]))) refresh();
+}
+
+export async function markReceipt(id: number, done: boolean): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!areIds([id]) || typeof done !== "boolean") return IMPOSSIBLE;
+  if (!(await setReceiptDone(id, done))) return { done: false, message: "This receipt no longer exists." };
+  await readAbout([receiptLink(id)]);
+  refresh();
+  return { done: true, message: done ? `Receipt ${id} is done` : `Receipt ${id} is new again` };
+}
+
+export async function removeReceipt(id: number): Promise<Result> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  if (!areIds([id])) return IMPOSSIBLE;
+  await deleteReceipt(id);
+  await forgetAbout([receiptLink(id)]);
+  refresh();
+  return { done: true, message: `Deleted receipt ${id}` };
 }
 
 /** Marks a notification as read and gives the page it is about. */

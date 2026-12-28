@@ -8,6 +8,7 @@ export const STANDARD = {
   reportsOpen: true,
   countVisits: true,
   tellReports: true,
+  tellDonations: true,
   tellPlayers: true,
   tellVersions: true,
   tellLogins: true,

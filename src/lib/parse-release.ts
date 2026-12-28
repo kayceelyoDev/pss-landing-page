@@ -111,6 +111,16 @@ export function repoName(setting: string | undefined): string {
   return /^([\w.-]+\/[\w.-]+?)(\.git)?(\/releases)?\/*$/.exec(name)?.[1] ?? name;
 }
 
+/** Compares versions such as 1.0.2 and 1.1 number by number. */
+export function isAtLeast(version: string, wanted: string): boolean {
+  const [have, need] = [version, wanted].map((text) => text.split(".").map((part) => Number.parseInt(part, 10) || 0));
+  for (let i = 0; i < Math.max(have!.length, need!.length); i++) {
+    const difference = (have![i] ?? 0) - (need![i] ?? 0);
+    if (difference !== 0) return difference > 0;
+  }
+  return true;
+}
+
 /** Published releases, newest first. */
 export function toReleases(list: GitHubRelease[]): Release[] {
   return list

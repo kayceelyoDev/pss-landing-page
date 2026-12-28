@@ -7,6 +7,8 @@ import { query } from "./database.ts";
  */
 const REPORTS_PER_ADDRESS_PER_HOUR = 20;
 const REPORTS_PER_DAY = 200;
+const RECEIPTS_PER_ADDRESS_PER_HOUR = 10;
+const RECEIPTS_PER_DAY = 100;
 export const WRONG_PASSWORDS_PER_HOUR = 10;
 const GAMES_PER_ADDRESS_PER_HOUR = 100;
 
@@ -25,6 +27,12 @@ export async function mayReport(who: string): Promise<boolean> {
   return mine <= REPORTS_PER_ADDRESS_PER_HOUR && all <= REPORTS_PER_DAY;
 }
 
+/** Counts this donation receipt and tells if it may be sent. */
+export async function maySendReceipt(who: string): Promise<boolean> {
+  const { mine, all } = await count("receipt", who);
+  return mine <= RECEIPTS_PER_ADDRESS_PER_HOUR && all <= RECEIPTS_PER_DAY;
+}
+
 /** Counts this login before the password is looked at, so many tries at once do not slip through. */
 export async function mayLogIn(who: string): Promise<boolean> {
   return (await count("login", who)).mine <= WRONG_PASSWORDS_PER_HOUR;
@@ -40,7 +48,7 @@ export async function forgetLogins(who: string): Promise<void> {
 }
 
 /** Tries including this one: from this visitor in the last hour, and from everyone in the last day. */
-async function count(kind: "report" | "login" | "game", who: string): Promise<{ mine: number; all: number }> {
+async function count(kind: "report" | "receipt" | "login" | "game", who: string): Promise<{ mine: number; all: number }> {
   await query("delete from attempts where at < now() - interval '1 day'");
   await query("insert into attempts (kind, who) values ($1, $2)", [kind, who]);
   const rows = await query<{ mine: number; all: number }>(

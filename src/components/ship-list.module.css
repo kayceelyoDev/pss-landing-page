@@ -1,4 +1,4 @@
-/* Three long ships in the first row, four short ones in the second. */
+/* The longest ships stand three in a row, the four shortest share the last row. */
 .list {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -9,11 +9,11 @@
 }
 
 .list li {
-  grid-column: span 3;
+  grid-column: span 4;
 }
 
-.list li:nth-child(-n + 3) {
-  grid-column: span 4;
+.list li:nth-last-child(-n + 4) {
+  grid-column: span 3;
 }
 
 .picture {
@@ -103,7 +103,7 @@
 
 @media (max-width: 1000px) {
   .list li,
-  .list li:nth-child(-n + 3) {
+  .list li:nth-last-child(-n + 4) {
     grid-column: span 6;
   }
 }
@@ -115,7 +115,7 @@
   }
 
   .list li,
-  .list li:nth-child(-n + 3) {
+  .list li:nth-last-child(-n + 4) {
     grid-column: 1 / -1;
   }
 

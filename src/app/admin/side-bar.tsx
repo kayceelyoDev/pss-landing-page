@@ -17,6 +17,13 @@ const pages: { href: string; label: string; badge?: keyof Badges; badgeText?: st
     badgeText: "new",
     icon: "M6.5 7.5h7V12a3.5 3.5 0 0 1-7 0zM7.5 7.5a2.5 2.5 0 0 1 5 0M10 7.5v8M6.5 9.5 3.5 8M6.5 12H3M7 14l-2.5 2.5M13.5 9.5l3-1.5M13.5 12H17M13 14l2.5 2.5M7.8 5.3 6.5 3.5M12.2 5.3l1.3-1.8",
   },
+  {
+    href: "/admin/receipts",
+    label: "Donations",
+    badge: "receipts",
+    badgeText: "new",
+    icon: "M4.5 2.5h11v15l-2.2-1.6-1.8 1.6-1.5-1.6-1.5 1.6-1.8-1.6-2.2 1.6zM7.5 6.5h5M7.5 10h5",
+  },
   { href: "/admin/numbers", label: "Numbers", icon: "M3 17h14M5 14V9M10 14V4M15 14v-7" },
   { href: "/admin/versions", label: "Versions", icon: "M10 2.5 17 6v8l-7 3.5L3 14V6zM3 6l7 3.5L17 6M10 9.5v8" },
   {
@@ -32,7 +39,7 @@ const pages: { href: string; label: string; badge?: keyof Badges; badgeText?: st
 export function SideBar({ badges }: { badges: Badges }) {
   const here = usePathname();
   const [open, setOpen] = useState(false);
-  const waiting = badges.reports + badges.notifications;
+  const waiting = badges.reports + badges.receipts + badges.notifications;
 
   return (
     <div className={styles.side} data-open={open} onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>

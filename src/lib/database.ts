@@ -68,6 +68,15 @@ const TABLES = [
     mark text not null,
     jpeg bytea not null
   )`,
+  // Pictures that players send after a donation. Deleted some time after done_at.
+  `create table if not exists receipts (
+    id integer generated always as identity primary key,
+    created_at timestamptz not null default now(),
+    words text not null,
+    email text not null,
+    done_at timestamptz,
+    jpeg bytea not null
+  )`,
 ];
 
 /** All in one trip to the database, because every new server starts with it. */
