@@ -19,6 +19,8 @@ export type Release = {
   fixed: string[];
   windows: GameFile | null;
   android: GameFile | null;
+  /** How often a game fetched the small update to this version by itself. null: this version has no small update */
+  updates: { windows: number | null; android: number | null };
 };
 
 export type GitHubAsset = {
@@ -94,6 +96,12 @@ function pickFile(assets: GitHubAsset[], endings: string[]): GameFile | null {
   return null;
 }
 
+/** The games fetch update-windows-1.1.0.pck by themselves. Nothing on the website links to it. */
+function countUpdates(assets: GitHubAsset[], platform: string): number | null {
+  const file = assets.find((a) => a.name.toLowerCase().startsWith(`update-${platform}-`) && a.name.toLowerCase().endsWith(".pck"));
+  return file ? (file.download_count ?? 0) : null;
+}
+
 export function toRelease(gh: GitHubRelease): Release {
   return {
     version: gh.tag_name.replace(/^v(?=\d)/i, ""),
@@ -102,6 +110,7 @@ export function toRelease(gh: GitHubRelease): Release {
     ...parseNotes(gh.body),
     windows: pickFile(gh.assets, [".zip", ".exe"]),
     android: pickFile(gh.assets, [".apk"]),
+    updates: { windows: countUpdates(gh.assets, "windows"), android: countUpdates(gh.assets, "android") },
   };
 }
 

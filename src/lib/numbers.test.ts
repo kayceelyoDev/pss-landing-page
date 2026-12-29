@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { query } from "./database.ts";
-import { countGame, countOnce, readNumbers, sum } from "./numbers.ts";
+import { countGame, countOnce, readNumbers, readUpdateDays, sum } from "./numbers.ts";
 
 // A real Postgres, but only in memory: nothing here touches your own numbers.
 delete process.env.DATABASE_URL;
@@ -54,4 +54,16 @@ test("older days stay outside a shorter time, and quiet days get a column", asyn
   assert.equal(all.columns.reduce((total, column) => total + column.visitors, 0), sum(all.lists.visitor));
   await visit(from("3.3.3.3"));
   assert.equal((await query("select 1 from seen where who = 'old'")).length, 0);
+});
+
+test("players on the newest version are told apart from those on an older one", async () => {
+  await query(`insert into counts select (now() at time zone 'Asia/Manila')::date - ago, 'played', name, amount from (values
+    (0, 'windows 1.10.0', 6), (0, 'windows 1.9.0', 2), (0, 'windows 1.10.1', 1), (0, 'android 1.9.0', 90),
+    (1, 'windows 1.10.0', 1), (1, 'windows 1.0', 3), (5, 'windows 1.9.0', 70)) as played (ago, name, amount)`);
+  const [today, yesterday, before] = await query<{ day: string }>(
+    "select to_char((now() at time zone 'Asia/Manila')::date - ago, 'YYYY-MM-DD') as day from generate_series(0, 2) as ago",
+  );
+  const wanted = [{ day: today!.day, updated: 7, older: 2 }, { day: yesterday!.day, updated: 1, older: 3 }];
+  assert.deepEqual(await readUpdateDays("windows", "1.10.0", before!.day, 14), wanted);
+  assert.deepEqual(await readUpdateDays("windows", "1.10.0", "2020-01-01", 1), wanted.slice(0, 1));
 });

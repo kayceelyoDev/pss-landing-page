@@ -61,7 +61,7 @@ Open `/admin` on a computer or a phone. It has seven pages:
 | Bug reports | Every report, with search, status and priority. Tick several to change or delete them together, or save the list as a file for Excel. |
 | Donations | The receipts that players send after a donation, with a button to write them an email |
 | Numbers | How many people download and play |
-| Versions | Every version with its files, downloads, players and open bugs |
+| Versions | How many players already have the newest version, and every version with its files, downloads, automatic updates, players and open bugs |
 | Notifications | New bug reports, donation receipts, new versions, round numbers of players, and logins |
 | Settings | A notice on the website, bug reports on or off, counting visits on or off, your donation page, which notifications you want, and a check of the system |
 
@@ -122,6 +122,8 @@ Open **Numbers** on the admin page.
 | GitHub downloads | GitHub's own count of the files it handed out. GitHub does not say if stopped downloads are left out. |
 | Website visitors | Each person counts once a day. Phones that share one internet address and look the same count as one. |
 | Players | How many games were opened that day, each one once |
+| Who has the newest version (on **Versions**) | Of the players of each day, how many were on the newest version. New players who downloaded it are in it too. |
+| Automatic updates (on **Versions**) | GitHub's count of the small update file, which only the game fetches. A second try counts again. |
 
 **Connect the game.** Until you do this, the game sends nothing.
 

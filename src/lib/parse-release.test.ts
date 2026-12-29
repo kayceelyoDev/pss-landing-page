@@ -84,3 +84,17 @@ test("versions are compared number by number", () => {
     [true, true, true, true, false, false],
   );
 });
+
+test("small updates are counted apart from the full game", () => {
+  const [r] = toReleases([
+    {
+      ...base,
+      assets: [
+        { name: "update-windows-0.5.pck", size: 5, browser_download_url: "u", download_count: 41 },
+        { name: "update.json", size: 1, browser_download_url: "j", download_count: 900 },
+        { name: "PSS-Windows-0.5.zip", size: 9, browser_download_url: "w", download_count: 7 },
+      ],
+    },
+  ]);
+  assert.deepEqual([r?.updates, r?.windows?.downloads], [{ windows: 41, android: null }, 7]);
+});

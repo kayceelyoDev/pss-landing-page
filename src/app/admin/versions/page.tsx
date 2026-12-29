@@ -13,6 +13,7 @@ import { openAdmin } from "../open-admin";
 import { format, Panel } from "../panels";
 import panels from "../panels.module.css";
 import { Shell } from "../shell";
+import { UpdateProgress } from "./update-progress";
 
 export const metadata: Metadata = { title: "Versions" };
 
@@ -46,6 +47,7 @@ export default async function VersionsPage() {
             <th scope="col">File</th>
             <th scope="col">Clicks</th>
             <th scope="col">GitHub downloads</th>
+            <th scope="col">Automatic updates</th>
             <th scope="col">New players</th>
             <th scope="col">Played, last 7 days</th>
             <th scope="col">Open bugs</th>
@@ -61,6 +63,7 @@ export default async function VersionsPage() {
                 <td>{file ? <a href={file.url}>{formatBytes(file.bytes)}</a> : "No file"}</td>
                 <td>{format(amount(click, name))}</td>
                 <td>{file ? format(file.downloads) : "–"}</td>
+                <td>{typeof release?.updates[platform] === "number" ? format(release.updates[platform]) : "–"}</td>
                 <td>{format(amount(first, name))}</td>
                 <td>{format(amount(week.lists.played, name))}</td>
                 <td>
@@ -97,6 +100,8 @@ export default async function VersionsPage() {
       )}
       {!releases && <p className={styles.bad}>GitHub did not answer, so the files and dates are missing now.</p>}
 
+      {releases && <UpdateProgress releases={releases} />}
+
       {releases?.map((release, index) => (
         <Panel
           key={release.version}
@@ -118,7 +123,7 @@ export default async function VersionsPage() {
 
       <p className={panels.notes}>
         New players opened the game for the first time, so they really installed it. Clicks and GitHub downloads can also come from people
-        who never opened it.
+        who never opened it. An automatic update is counted when a game that is already installed fetches the new version by itself.
       </p>
     </Shell>
   );

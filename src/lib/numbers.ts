@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { databaseReady, query } from "./database.ts";
 import { visitorId } from "./limits.ts";
-import { platforms } from "./parse-report.ts";
-import type { GameFileName, GameStart } from "./parse-visit.ts";
+import { isAtLeast } from "./parse-release.ts";
+import { platforms, type Platform } from "./parse-report.ts";
+import { parseFileName, type GameFileName, type GameStart } from "./parse-visit.ts";
 
 /** `first` and `played` come from the game itself, the others from the website. */
 export type Kind = "visitor" | "source" | "country" | "device" | "page" | "click" | "first" | "played";
@@ -105,6 +106,27 @@ export function byPlatform(list: Named[]): string {
   return Object.entries(platforms)
     .map(([platform, label]) => `${label} ${sum(list.filter(({ name }) => name.startsWith(`${platform} `))).toLocaleString("en")}`)
     .join(", ");
+}
+
+/** Players of one day: on the newest version, and still on an older one */
+export type UpdateDay = { day: string; updated: number; older: number };
+
+/** How far the players are with a version, newest day first. `since` is the day it came out, as 2026-12-29. Days without players are left out. */
+export async function readUpdateDays(platform: Platform, version: string, since: string, mostDays: number): Promise<UpdateDay[]> {
+  const rows = await query<Named & { day: string }>(
+    `select to_char(day, 'YYYY-MM-DD') as day, name, amount from counts
+    where kind = 'played' and day >= $1::date and day > ${TODAY} - $2::integer order by day desc`,
+    [since, mostDays],
+  );
+  const days = new Map<string, UpdateDay>();
+  for (const { day, name, amount } of rows) {
+    const game = parseFileName(name);
+    if (game?.platform !== platform) continue;
+    const one = days.get(day) ?? { day, updated: 0, older: 0 };
+    one[isAtLeast(game.version, version) ? "updated" : "older"] += amount;
+    days.set(day, one);
+  }
+  return [...days.values()];
 }
 
 /** The last day a game told that it was opened, as 2026-12-24, or null */

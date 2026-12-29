@@ -19,6 +19,7 @@ export const localReleases: [Release, ...Release[]] = [
     fixed: [],
     windows: null,
     android: null,
+    updates: { windows: null, android: null },
   },
   {
     version: "0.1",
@@ -33,5 +34,6 @@ export const localReleases: [Release, ...Release[]] = [
     fixed: [],
     windows: null,
     android: null,
+    updates: { windows: null, android: null },
   },
 ];

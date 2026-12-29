@@ -168,6 +168,10 @@
   overflow-x: auto;
 }
 
+.scroll + .small {
+  margin-top: 14px;
+}
+
 .lists {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
