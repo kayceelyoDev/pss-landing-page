@@ -93,13 +93,14 @@ export default async function DownloadPage() {
 
         <SpecSection
           id="phone-specs"
-          title="What your phone needs"
-          intro="The game looks at the chip in your phone and picks the setting that suits it. You can change it under Settings, Graphics, up to one step higher."
+          title="What your phone or tablet needs"
+          intro="The game runs on 32-bit and 64-bit Android. It looks at the chip in your phone or tablet and picks the setting that suits it. Under Settings, Graphics you can choose any other, from Low to Ultra."
           sheet={phone}
         >
           <p>
             The game was measured on one phone, a Galaxy A23 with 6 GB of memory. On Low it ran at about 30 fps in port and 40 at
-            sea, and at about 25 on the bridge in a busy port. The other phones are estimates from the speed of their chip.
+            sea, and at about 25 on the bridge in a busy port. In port, Medium also ran at about 30, High at 22 and Ultra at 16, with a
+            softer picture to keep up. The other phones are estimates from the speed of their chip.
           </p>
           <p>
             For a smoother game, take a phone from the Medium row or better. When a phone gets hot, the game holds itself at 30 fps

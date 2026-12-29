@@ -76,7 +76,7 @@ export default async function HomePage() {
               {formatDate(latest.date)}.{latest.testBuild && " Test build."} The PC version is made on an RTX&nbsp;3050 laptop
               with 8&nbsp;GB of memory.{" "}
               {latest.android
-                ? "The Android version is tested on a Galaxy\u00a0A23 with 6\u00a0GB."
+                ? "The Android version is for 32-bit and 64-bit phones and tablets, and is tested on a Galaxy\u00a0A23 with 6\u00a0GB."
                 : `The Android version comes ${androidComes()}.`}
             </p>
             <DownloadLink release={latest} look="solid" />

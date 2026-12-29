@@ -24,8 +24,18 @@ export function questions({ android, donations }: Now): Question[] {
       ask: "Can my phone run it?",
       answer: (
         <p>
-          You need Android 7 or newer and about 6 GB of memory. The game picks the graphics setting that suits your phone.{" "}
+          You need Android 7 or newer, on a 32-bit or 64-bit phone or tablet, and 4 GB of memory or more. The game picks the
+          graphics setting that suits it.{" "}
           <Link href="/download#phone-specs">Look for your phone or its chip in the list</Link>.
+        </p>
+      ),
+    },
+    {
+      ask: "Is my phone 32-bit or 64-bit?",
+      answer: (
+        <p>
+          You do not need to know. One file is for both, and your phone picks the right part by itself. Versions before 1.1.2 were
+          only for 64-bit. If your phone said that the app was not installed, try again with the newest version.
         </p>
       ),
     },

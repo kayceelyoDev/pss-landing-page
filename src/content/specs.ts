@@ -58,7 +58,7 @@ export const testedPc = {
 /**
  * The phone presets (PHONE_PRESETS in scripts/settings/graphics_settings.gd of the Android project). The game picks one from
  * the name of the graphics chip (scripts/platform/phone_gpu.gd), and the chips here follow those rules.
- * Only the Galaxy A23 was measured (docs/DEBUG-LOG.md there, 2026-12-28).
+ * Only the Galaxy A23 was measured (docs/DEBUG-LOG.md there, 2026-12-28 and 2026-12-29).
  */
 export const phone: SpecSheet = {
   heads: ["Chip", "Phones with it"],
@@ -74,7 +74,7 @@ export const phone: SpecSheet = {
       preset: "Medium",
       note: "Recommended",
       looks: "You see about 5.5 km. A sharper picture, and more detail on the coast.",
-      parts: ["Snapdragon 695, Helio G99 or Exynos 1380", "Galaxy A54, Infinix Note 30, Tecno Pova 5"],
+      parts: ["Snapdragon 695, Helio G99, Dimensity 6300 or Exynos 1380", "Galaxy A54, Infinix Note 30, Tecno Pova 5"],
       speed: "Not measured yet",
     },
     {
@@ -92,8 +92,8 @@ export const phone: SpecSheet = {
     },
   ],
   always: [
-    ["Android", "7 or newer, 64-bit"],
-    ["Memory", "6 GB. With less it was not tried, and Android may close the game."],
+    ["Android", "7 or newer, 32-bit or 64-bit. One file is for both, and your phone or tablet picks the right part by itself."],
+    ["Memory", "4 GB or more. The game uses about 1.1 GB, and it was tested with 6 GB. With 2 GB, Android may close it."],
     ["Free space", "2 GB while you install. You can delete the 800 MB APK file afterwards."],
     ["Internet", "Only for the download and for updates"],
   ],
