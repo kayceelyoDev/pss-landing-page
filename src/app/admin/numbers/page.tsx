@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { byPlatform, countsVisits, fileName, readNumbers, sum, type Column, type Kind, type Named } from "@/lib/numbers";
 import { platforms, type Platform } from "@/lib/parse-report";
 import { countryName, gameName, pages, parseFileName } from "@/lib/parse-visit";

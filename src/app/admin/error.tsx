@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { Problem } from "@/components/problem";
 
 export default function AdminError({ error, retry }: { error: unknown; retry: () => void }) {

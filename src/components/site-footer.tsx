@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { openDonations } from "@/lib/site-settings";
 import { MotionSwitch } from "./motion-switch";
 import styles from "./site-footer.module.css";

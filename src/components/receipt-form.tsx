@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { parseReceipt, RECEIPT_LIMITS, type ReceiptAnswer, type ReceiptErrors, type ReceiptField } from "@/lib/parse-receipt";
 import { TRAP_FIELD } from "@/lib/parse-report";

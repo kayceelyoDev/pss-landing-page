@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { godotLicense } from "@/content/godot-license";

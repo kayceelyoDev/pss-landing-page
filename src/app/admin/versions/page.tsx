@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { fileName, readNumbers, type Named } from "@/lib/numbers";
 import { platforms, UNKNOWN_VERSION, type Platform } from "@/lib/parse-report";
 import { formatBytes, formatDate, type Release } from "@/lib/parse-release";

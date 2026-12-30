@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { isUnreadReport } from "@/lib/notifications";
 import { formatMoment, platforms, sorts, statuses, versionName, type Status } from "@/lib/parse-report";

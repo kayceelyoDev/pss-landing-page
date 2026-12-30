@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState, useTransition } from "react";
 import { priorities, statuses, type Priority, type Status } from "@/lib/parse-report";
 import { changeMany, deleteMany } from "../actions";

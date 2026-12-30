@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { isKind, kinds, listNotifications, type Notification } from "@/lib/notifications";
 import { formatMoment } from "@/lib/parse-report";
 import { toNumber } from "@/lib/report-address";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SafePicture } from "@/components/safe-picture";
 import { formatMoment } from "@/lib/parse-report";
 import { toNumber } from "@/lib/report-address";

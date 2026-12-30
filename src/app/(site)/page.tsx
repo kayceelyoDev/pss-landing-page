@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { DownloadLink } from "@/components/download-buttons";
 import { FaqList } from "@/components/faq-list";
 import { FilmPlayer } from "@/components/film-player";

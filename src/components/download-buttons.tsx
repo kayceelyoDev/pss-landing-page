@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Release } from "@/lib/parse-release";
 import { formatBytes, versionWords } from "@/lib/parse-release";
 import { androidComes } from "@/content/android";
