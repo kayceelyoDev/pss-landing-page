@@ -1,5 +1,10 @@
 # PSS website
 
+> **This branch is the old address, philippineshipsim.vercel.app.** The website moved to https://philippineshipsim.site on
+> 2026-12-30 (branch `cloudflare`). Vercel now only hands out `moved/index.html`, which sends people to the same page there, and
+> passes on what games up to 1.1.5 send to `/api/game` and `/api/reports`: see `vercel.json`. Keep the project online as long as
+> such games are played. Do not merge the branch `cloudflare` into this one. All below describes the website as it was.
+
 The website for Philippines Ship Simulator: a home page, a Download page for Windows and Android, a Versions page,
 a Report a bug page, a Donate page, and a private admin with the reports, the numbers and the settings.
 Next.js and TypeScript. It is separate from the game project, so Godot never imports these files.

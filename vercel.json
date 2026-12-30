@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "moved",
+  "rewrites": [
+    { "source": "/api/:what(game|reports|receipts)", "destination": "https://philippineshipsim.site/api/:what" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
