@@ -5,7 +5,7 @@ import { DownloadButtons, TermsNotice } from "@/components/download-buttons";
 import { SceneFilm } from "@/components/scene-film";
 import { SiteHeader } from "@/components/site-header";
 import { SpecSection } from "@/components/spec-sheet";
-import { install } from "@/content/install";
+import { androidTrouble, install } from "@/content/install";
 import { androidComes } from "@/content/android";
 import { phone, pc, testedPc } from "@/content/specs";
 import bridge from "@/images/bridge.jpg";
@@ -71,6 +71,21 @@ export default async function DownloadPage() {
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+              {platform === "android" && latest.android && (
+                <>
+                  <h3>{androidTrouble.title}</h3>
+                  <p>{androidTrouble.why}</p>
+                  <ol>
+                    {androidTrouble.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <p>
+                    Still not working? <Link href="/report">Tell me</Link> your phone model, its Android version and the size of the
+                    file in your Files app. The right size stands on the download button.
+                  </p>
+                </>
+              )}
             </section>
           ))}
         </div>

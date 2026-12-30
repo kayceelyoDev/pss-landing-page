@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this date whenever the words below change. */
-const UPDATED = "2026-12-28";
+const UPDATED = "2026-12-30";
 
 type Section = { id: string; title: string; words: ReactNode };
 
@@ -298,6 +298,11 @@ const sections: Section[] = [
           first time. It sends no name and nothing about your play. A scrambled code of your internet address is normally kept
           for about a day, so that nobody can send false numbers. You can turn this off in the settings of the game, under
           “Count me as a player”. Your saved games stay on your device.
+        </p>
+        <p>
+          If the Android game closed by itself, it asks the next time whether you want to send a report. It shows you the whole
+          report first: where it stopped, your last voyage, the game version, and the model, Android version, memory and
+          graphics chip of your phone. It is sent only if you press “Send report”, and it is then kept like a bug report.
         </p>
 
         <h3>Who else handles data</h3>
