@@ -9,7 +9,7 @@ import { androidTrouble, install } from "@/content/install";
 import { androidComes } from "@/content/android";
 import { phone, pc, testedPc } from "@/content/specs";
 import bridge from "@/images/bridge.jpg";
-import { formatDate } from "@/lib/parse-release";
+import { formatDate, versionWords } from "@/lib/parse-release";
 import { platforms, type Platform } from "@/lib/parse-report";
 import { getReleases } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
@@ -36,7 +36,7 @@ export default async function DownloadPage() {
           <div>
             <h1>Download the game</h1>
             <p>
-              Free. Version {latest.version}, {formatDate(latest.date)}.{latest.testBuild && " Test build."}
+              Free. {versionWords(latest)}, {formatDate(latest.date)}.{latest.testBuild && " Test build."}
             </p>
           </div>
           <div className={styles.get}>

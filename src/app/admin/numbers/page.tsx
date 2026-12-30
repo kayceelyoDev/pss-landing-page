@@ -106,7 +106,9 @@ function Versions({ lists, releases }: { lists: Record<Kind, Named[]>; releases:
   for (const release of releases ?? []) {
     for (const platform of Object.keys(platforms) as Platform[]) {
       const file = release[platform];
-      if (file) github.set(fileName({ platform, version: release.version }), file.downloads);
+      if (!file) continue;
+      const name = fileName({ platform, version: file.version });
+      github.set(name, (github.get(name) ?? 0) + file.downloads);
     }
   }
   const amount = (list: Named[], name: string) => list.find((item) => item.name === name)?.amount ?? 0;

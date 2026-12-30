@@ -3,6 +3,8 @@
 export type GameFile = {
   url: string;
   name: string;
+  /** The version of the game in this file. An update for one platform carries the other one's older file. */
+  version: string;
   bytes: number;
   sha256: string | null;
   /** How often GitHub handed out this file, since it was uploaded */
@@ -78,7 +80,7 @@ function plain(text: string): string {
     .trim();
 }
 
-function pickFile(assets: GitHubAsset[], endings: string[]): GameFile | null {
+function pickFile({ assets, tag_name }: GitHubRelease, endings: string[]): GameFile | null {
   for (const ending of endings) {
     const found = assets.find(
       (a) => a.name.toLowerCase().endsWith(ending) && (a.state ?? "uploaded") === "uploaded",
@@ -87,6 +89,7 @@ function pickFile(assets: GitHubAsset[], endings: string[]): GameFile | null {
       return {
         url: found.browser_download_url,
         name: found.name,
+        version: /-(\d+(?:\.\d+)+)\.\w+$/.exec(found.name)?.[1] ?? versionOf(tag_name),
         bytes: found.size,
         sha256: found.digest?.startsWith("sha256:") ? found.digest.slice(7) : null,
         downloads: found.download_count ?? 0,
@@ -102,14 +105,18 @@ function countUpdates(assets: GitHubAsset[], platform: string): number | null {
   return file ? (file.download_count ?? 0) : null;
 }
 
+function versionOf(tag: string): string {
+  return tag.replace(/^v(?=\d)/i, "");
+}
+
 export function toRelease(gh: GitHubRelease): Release {
   return {
-    version: gh.tag_name.replace(/^v(?=\d)/i, ""),
+    version: versionOf(gh.tag_name),
     date: gh.published_at ?? "",
     testBuild: gh.prerelease,
     ...parseNotes(gh.body),
-    windows: pickFile(gh.assets, [".zip", ".exe"]),
-    android: pickFile(gh.assets, [".apk"]),
+    windows: pickFile(gh, [".zip", ".exe"]),
+    android: pickFile(gh, [".apk"]),
     updates: { windows: countUpdates(gh.assets, "windows"), android: countUpdates(gh.assets, "android") },
   };
 }
@@ -128,6 +135,17 @@ export function isAtLeast(version: string, wanted: string): boolean {
     if (difference !== 0) return difference > 0;
   }
   return true;
+}
+
+/** True when this release brought a new game for the platform, and not only a copy of its older file. */
+export function isNewFor(release: Release, platform: "windows" | "android"): boolean {
+  return release[platform]?.version === release.version;
+}
+
+/** "Version 1.1.3", or "Windows 1.1.3 and Android 1.1.4" when the two games have different versions. */
+export function versionWords({ version, windows, android }: Release): string {
+  if (!windows || !android || windows.version === android.version) return `Version ${windows?.version ?? android?.version ?? version}`;
+  return `Windows ${windows.version} and Android ${android.version}`;
 }
 
 /** Published releases, newest first. */

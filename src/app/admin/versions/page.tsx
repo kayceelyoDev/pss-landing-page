@@ -60,7 +60,7 @@ export default async function VersionsPage() {
             return (
               <tr key={platform}>
                 <th scope="row">{platforms[platform]}</th>
-                <td>{file ? <a href={file.url}>{formatBytes(file.bytes)}</a> : "No file"}</td>
+                <td>{file ? <a href={file.url}>{file.version === version ? formatBytes(file.bytes) : `Still ${file.version}`}</a> : "No file"}</td>
                 <td>{format(amount(click, name))}</td>
                 <td>{file ? format(file.downloads) : "–"}</td>
                 <td>{typeof release?.updates[platform] === "number" ? format(release.updates[platform]) : "–"}</td>

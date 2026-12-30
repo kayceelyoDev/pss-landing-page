@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Release } from "@/lib/parse-release";
-import { formatBytes } from "@/lib/parse-release";
+import { formatBytes, versionWords } from "@/lib/parse-release";
 import { androidComes } from "@/content/android";
 import { platforms, type Platform } from "@/lib/parse-report";
 import { DownloadIcon, PhoneIcon, WindowsIcon } from "./icons";
@@ -33,14 +33,14 @@ export function OlderDownloads({ release }: { release: Release }) {
 }
 
 function DownloadButton({ platform, release }: { platform: Platform; release: Release }) {
-  const { version } = release;
   const file = release[platform];
+  const version = file?.version ?? release.version;
   const words = (
     <>
       {platform === "windows" ? <WindowsIcon /> : <PhoneIcon />}
       <span className={styles.words}>
         <strong>{file ? `Download for ${platforms[platform]}` : platforms[platform]}</strong>
-        <span>{file ? formatBytes(file.bytes) : platform === "android" ? `Coming ${androidComes()}` : `Version ${version}, coming soon`}</span>
+        <span>{file ? `Version ${version}, ${formatBytes(file.bytes)}` : platform === "android" ? `Coming ${androidComes()}` : `Version ${version}, coming soon`}</span>
       </span>
     </>
   );
@@ -74,6 +74,7 @@ export function TermsNotice() {
 /** Goes to the download page. "glass" sits on a picture, "solid" on a light page. */
 export function DownloadLink({ release, look }: { release: Release; look: "glass" | "solid" }) {
   const ready = [release.windows && "Windows", release.android && "Android"].filter(Boolean).join(" and ");
+  const words = versionWords(release);
   return (
     <div className={`${styles.group} ${look === "glass" ? `glass ${styles.onGlass}` : ""}`}>
       <Link href="/download" className={styles.button}>
@@ -81,8 +82,8 @@ export function DownloadLink({ release, look }: { release: Release; look: "glass
         <span className={styles.words}>
           <strong>Download the game</strong>
           <span>
-            Version {release.version}
-            {ready ? ` for ${ready}` : ", coming soon"}
+            {words}
+            {!ready ? ", coming soon" : words.startsWith("Version") && ` for ${ready}`}
           </span>
         </span>
       </Link>

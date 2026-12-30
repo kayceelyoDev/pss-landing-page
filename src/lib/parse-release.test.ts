@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatBytes, formatDate, isAtLeast, parseNotes, repoName, toReleases, type GitHubRelease } from "./parse-release.ts";
+import { formatBytes, formatDate, isAtLeast, isNewFor, parseNotes, repoName, toReleases, versionWords, type GitHubRelease } from "./parse-release.ts";
 
 const base: GitHubRelease = {
   tag_name: "v0.5",
@@ -36,8 +36,23 @@ test("files are matched to their platform", () => {
     },
   ]);
   assert.equal(r?.version, "0.5");
-  assert.deepEqual(r?.android, { url: "a", name: "PSS.APK", bytes: 597086337, sha256: "abc", downloads: 7 });
+  assert.deepEqual(r?.android, { url: "a", name: "PSS.APK", version: "0.5", bytes: 597086337, sha256: "abc", downloads: 7 });
   assert.equal(r?.windows?.url, "w");
+});
+
+test("an update for one platform keeps the version of the other", () => {
+  const files = (windows: string, android: string) => [
+    { name: `PSS-Windows-${windows}.zip`, size: 1, browser_download_url: "w" },
+    { name: `PSS-Android-${android}.apk`, size: 1, browser_download_url: "a" },
+  ];
+  const [apart, same] = toReleases([
+    { ...base, tag_name: "v1.1.4", assets: files("1.1.3", "1.1.4") },
+    { ...base, tag_name: "v1.1.3", published_at: "2027-01-09T00:00:00Z", assets: files("1.1.3", "1.1.3") },
+  ]);
+  assert.ok(apart && same);
+  assert.equal(versionWords(apart), "Windows 1.1.3 and Android 1.1.4");
+  assert.equal(versionWords(same), "Version 1.1.3");
+  assert.deepEqual([isNewFor(apart, "windows"), isNewFor(apart, "android"), isNewFor(same, "windows")], [false, true, true]);
 });
 
 test("a file that is still uploading is not offered", () => {

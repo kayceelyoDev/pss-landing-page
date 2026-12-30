@@ -1,6 +1,6 @@
 import { readUpdateDays } from "@/lib/numbers";
 import { platforms, type Platform } from "@/lib/parse-report";
-import type { Release } from "@/lib/parse-release";
+import { isNewFor, type Release } from "@/lib/parse-release";
 import { format, Panel } from "../panels";
 import styles from "../panels.module.css";
 
@@ -15,7 +15,7 @@ export async function UpdateProgress({ releases }: { releases: Release[] }) {
   const real = releases.filter((release) => !release.testBuild);
   const parts = await Promise.all(
     (Object.keys(platforms) as Platform[]).map(async (platform) => {
-      const [newest, older] = real.filter((release) => release[platform]);
+      const [newest, older] = real.filter((release) => isNewFor(release, platform));
       if (!newest || !older) return null;
       return { platform, newest, days: await readUpdateDays(platform, newest.version, manilaDay.format(new Date(newest.date)), MOST_DAYS) };
     }),

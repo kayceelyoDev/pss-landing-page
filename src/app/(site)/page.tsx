@@ -15,7 +15,7 @@ import { questions } from "@/content/faq";
 import { departure, scenes } from "@/content/scenes";
 import { shipsIn } from "@/content/ships";
 import sunset from "@/images/sunset.jpg";
-import { formatDate, type Release } from "@/lib/parse-release";
+import { formatDate, versionWords, type Release } from "@/lib/parse-release";
 import { getReleases } from "@/lib/releases";
 import { openDonations } from "@/lib/site-settings";
 import styles from "./page.module.css";
@@ -71,7 +71,7 @@ export default async function HomePage() {
 
         <section id="download" className={`wrap ${styles.section} ${styles.download}`}>
           <div>
-            <h2>{ready ? `Download version ${latest.version}` : `Version ${latest.version} is coming soon`}</h2>
+            <h2>{ready ? `Download ${versionWords(latest).replace(/^V/, "v")}` : `Version ${latest.version} is coming soon`}</h2>
             <p className={styles.facts}>
               {formatDate(latest.date)}.{latest.testBuild && " Test build."} The PC version is made on an RTX&nbsp;3050 laptop
               with 8&nbsp;GB of memory.{" "}
